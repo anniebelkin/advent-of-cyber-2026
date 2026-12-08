@@ -1,0 +1,183 @@
+
+{
+  "event": "https://tryhackme.com/adventofcyber26",
+  "aoc": [
+    {
+      "title": "Snow Trail",
+      "link": "https://tryhackme.com/room/snowtrail",
+      "difficulty": "Medium"
+    },
+    {
+      "title": "Who's Home?",
+      "link": "https://tryhackme.com/room/useraccounts-aoc2026-cynuneio91",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Key Under the Mat",
+      "link": "https://tryhackme.com/room/passwordsecurity-aoc2026-vo0cxhha12",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Gone Phishing",
+      "link": "https://tryhackme.com/room/phishing-aoc2026-o2380uhfet",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "/home Alone",
+      "link": "https://tryhackme.com/room/linuxcli-aoc2026-h0bct7wopg",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Open House",
+      "link": "https://tryhackme.com/room/osint-aoc2026-ux3m6ejgdy",
+      "difficulty": "Medium"
+    },
+    {
+      "title": "hLLM Alone",
+      "link": "https://tryhackme.com/room/llmfundamentals-aoc2026-2plxn2049t",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Home (Page) Alone",
+      "link": "https://tryhackme.com/room/webbasics-aoc2026-hap1rzb4an",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Behind Every Door",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Next Door Neighbour",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Let Myself In",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Say the Magic Words",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Last Cookie Standing",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Neighbourhood Watch",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "The Pickpocket",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Who Turned Out the Lights?",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Footprints in the Snow",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Unwrap the Evidence",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Homemade",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Battle Plan",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Casing the Joint",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Top of the Stairs",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Booby-Trapped Invite",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "IAM Home Alone",
+      "link": "",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "Merry Christmas, Ya Filthy Animal",
+      "link": "",
+      "difficulty": "Easy"
+    }
+  ],
+  "hard": [
+    {
+      "title": "SQ1: The Unwinnable Game",
+      "link": "https://tryhackme.com/room/sq1-the-unwinnable-game-se4d",
+      "difficulty": "Easy"
+    },
+    {
+      "title": "SQ2: Box Office",
+      "link": "https://tryhackme.com/room/sq2-box-office-4npjbgdt",
+      "difficulty": "Medium"
+    },
+    {
+      "title": "SQ3: Doctors Orders",
+      "link": "https://tryhackme.com/room/sq3-doctors-orders-4dtbmvsp",
+      "difficulty": "Medium"
+    },
+    {
+      "title": "Challenge 4",
+      "link": "",
+      "difficulty": "Hard"
+    },
+    {
+      "title": "Challenge 5",
+      "link": "",
+      "difficulty": "Hard"
+    },
+    {
+      "title": "Challenge 6",
+      "link": "",
+      "difficulty": "Hard"
+    },
+    {
+      "title": "Challenge 7",
+      "link": "",
+      "difficulty": "Hard"
+    },
+    {
+      "title": "Challenge 8",
+      "link": "",
+      "difficulty": "Hard"
+    },
+    {
+      "title": "Challenge 9",
+      "link": "",
+      "difficulty": "Hard"
+    },
+    {
+      "title": "Challenge 10",
+      "link": "",
+      "difficulty": "Hard"
+    }
+  ]
+}

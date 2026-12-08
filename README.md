@@ -1,0 +1,115 @@
+# 🎄 Advent of Cyber 2026 — Writeups Cabin
+
+An interactive, painted winter-cabin website for publishing my **TryHackMe Advent of Cyber 2026** writeups.
+Every ornament on the Christmas tree is an easy room (0–24), every candle on the Hanukkah menorah is a side-quest
+("hard") room (1–9) and the dreidel is hard room 10. Click one to read the writeup. The whole page — and every writeup that has a translation — can be switched between **English and Hebrew** with the flag buttons.
+
+It is a plain static site — HTML, CSS, JavaScript, JSON and markdown. **No build step, no server code, no database.**
+
+> Not affiliated with TryHackMe. This is a personal, unofficial writeup blog.
+
+## What's in the cabin
+
+| Thing | What it does |
+|---|---|
+| **Christmas tree** | 25 ornaments = easy rooms 0–24. Dark = locked · frosted glass = room is out, writeup coming (click opens the room on TryHackMe) · glowing halo = writeup published (click opens it). |
+| **Menorah (Side Quests)** | 9 candles with golden room numbers (they grow on hover). Unlit = locked / not written yet, lit = writeup published. |
+| **Dreidel** | Hard room 10. Greyed out until the room is out. |
+| **Language** | 🇬🇧 / 🇮🇱 toggle next to the settings button (it moves into ⚙ Settings only when the top bar would be wider than the text box and the **?** is hidden; also in every writeup's top bar). Switches all page texts, panels, messages and the writeups; the choice is remembered (the first visit follows the browser language). |
+| **Window** | Click it to call a snowstorm. Click the *Side Quests* writing in the fog to watch it being written again. |
+| **Lantern** | Switches between night and light mode. In light mode the buttons, menus and the text box turn a little warmer and lighter. |
+| **Fireplace** | Click to put out / light the fire (works through the text box too). |
+| **Cat** | Hover to hear it purr, click to say hello. |
+| **Music player** | Previous / play / next. The sliders button next to the title opens **Music & sound**: a mute-everything button next to ✕, sound-effects volume + mute, music volume + mute, a **Mute music while in writeups** switch (music pauses only while a writeup is open) and the playlist (untick songs you don't want, ▶ plays one). Every writeup also has a mute button (greyed out while *mute in writeups* is on). |
+| **⚙ Settings** | **Performance** (animations on/off, writeup opening effects, 3D dreidel) and **The cabin** (lamp, fireplace, lights, snow) + Reset to defaults (keeps the room and the language). Music volume starts at 5% and sound effects at 30%. Settings are remembered in the browser. |
+| **?** | Pinned to the cabin's right edge. Shows what can be clicked, right next to each thing (desktop only). |
+| **Hover notes** | On desktop, hovering an ornament, candle, the dreidel, lantern, fireplace, window or cat names it in a quiet line above the scroll bar (after the first *drag* hint has gone). Side rooms show just their name. In Hebrew the line reads right-to-left with the English room names kept in one piece. |
+| **Writeups** | Open in a sheet over the cabin. Text is set in Noto Sans (Noto Sans Hebrew for Hebrew), a little larger than the intro text. Every heading folds its section open and closed (gold chevron; all open at first). Tables, TL;DR boxes (*אמ;לק* in Hebrew), questions with a hidden answer and a hint. Answers and code are always left-to-right, even in Hebrew. |
+| **Very wide screens** | When the screen is wider than the cabin picture, the cabin stays fixed in the middle between snowy log walls and a carved window frame (decoration only – no buttons there, and the writeup effects stay inside the cabin). On narrower screens the cabin scrolls and nothing outside it is shown. While the window is resized the waiting screen covers the page and fades out a second after you stop. |
+
+On touch screens the first tap *previews* (the same as hovering) and a second tap opens.
+Links out to a room ask first (desktop only — phones have no room links): clicking a room that is out but has no writeup, the dreidel, or a writeup's **Open room ↗** button shows a small **Click again to open on TryHackMe ↗** tooltip, and a second click within 4 seconds opens the room in a new tab. Clicking elsewhere, scrolling, Esc or waiting dismisses it. The socials, the Advent of Cyber button and links inside writeups open straight away.
+
+## Adding content — no code needed
+
+Everything about rooms lives in [`content/`](content/README.md):
+
+* `content/rooms.json` – the list of rooms (`aoc[i]` = easy room *i*, `hard[i]` = hard room *i+1*), each with a title and the TryHackMe `link`.
+* `content/writeups/aoc-00.md … aoc-24.md`, `hard-01.md … hard-10.md` – one markdown file per writeup. Add `.he.md` for a Hebrew version (the writeup follows the page language; if a writeup only exists in one language, that one is shown).
+
+The state of every ornament/candle is worked out from those files:
+
+| `link` | writeup file | result |
+|---|---|---|
+| empty | – | locked |
+| set | none | **out** — opens the room on TryHackMe |
+| set | exists | **published** — opens the writeup |
+
+So publishing a writeup = set the room's link in `rooms.json` + drop the `.md` file in `content/writeups/`. The counters in the text box update by themselves.
+The markdown supports headings (collapsible sections), bold/italic, lists, tables, links, images, code blocks (with copy button), TL;DR call-outs, question/answer blocks and (not used right now) `@video` embeds — see [`content/README.md`](content/README.md).
+
+**Flags are hidden until 2027.** Answers containing `THM{…}` are shown on the site as `THM{*****}` while the visitor's clock says 2026 (hovering one explains why); from 01.01.2027 they show in full by themselves. The markdown files always keep the full flags.
+
+## Project layout
+
+```
+index.html            page markup + loading screen
+css/style.css         all styles
+js/content.js         loads content/rooms.json and the writeups, then starts the app
+js/markdown.js        small, safe (HTML-escaping) markdown renderer
+js/i18n.js            every interface text in English and Hebrew (edit texts or add a language here)
+js/loader.js          the waiting screen
+js/vendor/three.min.js three.js r128 (MIT), bundled so no third-party script is loaded
+js/app.js             the cabin: scene, effects, sound, settings, writeup modal
+content/              rooms.json + writeups/*.md  (+ README)
+img/                  painted plates (night/light), cat, fireplace, dreidel, tree
+snd/                  music and sound effects
+```
+
+How the scene works: two painted plates (night + light) are stacked; everything interactive is positioned as a percentage of the plate's
+1376 × 768 canvas, so it scales with the picture. The light/dark switch cross-fades the plates. Snow, twinkling lights and the cat's breathing are
+canvases, the dreidel is a tiny three.js scene, and the frost / warm-glow effects when a writeup opens are drawn on canvases too.
+
+### Performance & compatibility options (⚙ Settings)
+
+* **Animations** – master switch (snow, twinkling lights, cat, spinning dreidel, CSS animation). Off by default if the device asks for reduced motion. Turning it off also switches off the two options below (they keep their own setting for when you turn it back on).
+* **Writeup opening effects** – frost, warm glow and zoom.
+* **3D dreidel** – uses WebGL; off (or if three.js can't load) shows a flat picture instead.
+
+## Run it locally
+
+The site loads `content/*.json|md` with `fetch`, so open it through a web server, not by double-clicking the file:
+
+```bash
+python -m http.server 8000      # (python3 on macOS/Linux) then open http://localhost:8000
+```
+
+That is exactly what GitHub Pages will serve, since there is no build step — preview changes this way before committing.
+
+## Publish on GitHub Pages
+
+1. Create a repository and upload **the contents of this folder** (so `index.html` is at the top level). A `.nojekyll` file is included so GitHub serves everything as-is.
+2. **Settings → Pages → Build and deployment → Deploy from a branch →** `master` / `(root)` → Save.
+3. After about a minute the site is live at `https://<user>.github.io/<repo>/`, or at the custom domain in `CNAME` (`aoc26.anniebelkin.dev`) once its DNS points to GitHub Pages.
+
+All paths are relative, so it works from a sub-folder URL like that and on a custom domain.
+Before going live, fill in the placeholders in `index.html`: the four social links in the text box currently have `href="#"`
+(LinkedIn, GitHub, Discord, TryHackMe). To add a writeup later, commit the new `.md` file and the `rooms.json` change.
+
+The page needs internet only for the web fonts (Google Fonts); without them it falls back to system fonts. three.js is bundled in `js/vendor/`, so there is no third-party script.
+
+## Security notes (static site on GitHub Pages)
+
+* No server code, no database, no accounts, nothing is collected. The only data stored is the visitor's own settings in `localStorage` (volume, language, switches).
+* `index.html` carries a strict **Content-Security-Policy** (meta tag): scripts only from this site (no inline scripts, no third-party scripts), connections only to this site, frames only for YouTube (no-cookie) and Vimeo, no plugins, no `<base>`, no forms. GitHub Pages cannot send HTTP headers, so the meta tag is the way; `frame-ancestors` (clickjacking) cannot be set this way.
+* Writeup markdown is HTML-escaped before it is rendered; only `http(s)`, `mailto` and relative links/images are allowed, links open with `rel="noopener noreferrer"`, and room links from `rooms.json` are only opened if they are `http(s)`.
+* Only people who can commit to the repository can change content, so keep the repository's 2FA on and review pull requests.
+* Google Fonts are loaded from Google's servers (visitor IP is shared with Google). To avoid that, download the fonts into the repo and change the `<link>` and the CSP.
+
+## Credits
+
+* **Music and sound effects** — from [Pixabay](https://pixabay.com) (Pixabay Content License): the Christmas and Hanukkah music tracks, the fireplace, blizzard/wind, cat purr and meow, ice, whoosh and window-rub sounds. Please check each track on Pixabay if you reuse them.
+* **Artwork** — the painted cabin, tree, menorah, fireplace and cat artwork was created with **Google Gemini** and then edited for this project.
+* **Code** — built together with **Claude** (Anthropic), who helped design and write the page, the effects, the content system and this README.
+* **Libraries and fonts** — [three.js](https://threejs.org) (MIT), and Google Fonts: Fraunces, Caveat, Mountains of Christmas, JetBrains Mono, Heebo, Noto Sans and Noto Sans Hebrew (SIL Open Font License).
+* **Advent of Cyber** is a TryHackMe event; all room content belongs to TryHackMe. The writeups here are my own notes.
