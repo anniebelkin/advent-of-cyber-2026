@@ -93,8 +93,8 @@ That is exactly what GitHub Pages will serve, since there is no build step — p
 3. After about a minute the site is live at `https://<user>.github.io/<repo>/`, or at the custom domain in `CNAME` (`aoc26.anniebelkin.dev`) once its DNS points to GitHub Pages.
 
 All paths are relative, so it works from a sub-folder URL like that and on a custom domain.
-Before going live, fill in the placeholders in `index.html`: the four social links in the text box currently have `href="#"`
-(LinkedIn, GitHub, Discord, TryHackMe). To add a writeup later, commit the new `.md` file and the `rooms.json` change.
+The social icons in the text box (GitHub, TryHackMe, LinkedIn) are links in `index.html`; Discord is not a link — hovering or tapping it shows the username with a copy button.
+To add a writeup later, commit the new `.md` file and the `rooms.json` change.
 
 The page needs internet only for the web fonts (Google Fonts); without them it falls back to system fonts. three.js is bundled in `js/vendor/`, so there is no third-party script.
 

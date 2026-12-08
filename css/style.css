@@ -959,7 +959,7 @@ body.lamph #lanlit {
   display: flex;
   gap: max(6px, 0.6cqw);
 }
-.isoc a {
+.isoc :is(a, .dsc) {
   width: max(30px, 2.3cqw);
   height: max(30px, 2.3cqw);
   border-radius: 50%;
@@ -970,8 +970,9 @@ body.lamph #lanlit {
   background: rgba(0, 0, 0, 0.28);
   transition: 0.25s;
 }
-.isoc a:hover,
-.isoc a:focus-visible {
+.isoc :is(a, .dsc):hover,
+.isoc :is(a, .dsc):focus-visible,
+.isoc .dsc[aria-expanded="true"] {
   transform: translateY(-2px);
   color: #ffd36b;
   box-shadow: 0 0 14px #ffd36b;
@@ -2779,3 +2780,18 @@ html[data-lang="he"] #ltip { font-family: Heebo, system-ui, sans-serif; directio
 .sheet .cw.rd code { padding-right: 0.7rem; cursor: help; letter-spacing: 0.05em; }
 .sheet .cw.rd code:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
 #ltip.wide { white-space: normal; width: max-content; max-width: min(320px, 90vw); text-align: center; line-height: 1.4; }
+
+/* Discord: not a link; hovering (or tapping) the icon opens a small card with the username and a copy button */
+.isoc .dsc { cursor: pointer; }
+#dtip { position: fixed; left: 0; top: 0; z-index: 95; display: flex; align-items: center; gap: 0.6em; padding: 0.45em 0.5em 0.45em 0.8em;
+  border-radius: 10px; background: rgba(28, 18, 10, 0.96); border: 1px solid rgba(217, 184, 92, 0.6); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  color: #f6e8cf; font: 500 13px/1.3 Fraunces, Georgia, serif; direction: ltr;
+  opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s, visibility 0s 0.15s; }
+#dtip.on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.15s, transform 0.15s; }
+#dtip::after { content: ""; position: absolute; left: var(--ax, 50%); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(217, 184, 92, 0.6); }
+#dtip.below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: rgba(217, 184, 92, 0.6); }
+#dtip .dl { color: #ffd36b; font-weight: 600; }
+#dtip .dw { display: flex; align-items: center; gap: 0.35em; }
+#dtip code { font: 13px "JetBrains Mono", monospace; background: rgba(255, 255, 255, 0.07); padding: 0.25em 0.5em; border-radius: 6px; -webkit-user-select: text; user-select: text; }
+#dtip .cpy { position: static; width: 28px; height: 28px; }
+[data-theme="light"] #dtip { background: rgba(78, 54, 32, 0.96); border-color: rgba(255, 228, 175, 0.75); color: #fff; }

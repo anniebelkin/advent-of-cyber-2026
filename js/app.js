@@ -778,6 +778,54 @@ const ltGone = () => (ltEl ? ltOff() : LTIP.classList.remove("on")); // scrollin
 addEventListener("wheel", ltGone, { passive: true });
 addEventListener("scroll", ltGone, true);
 addEventListener("resize", () => ltEl && ltOff());
+/* Discord is not a link: hovering, focusing or tapping the icon opens a small card with the username and a copy button.
+   The card lives outside the intro box (which scrolls and would cut it off) and stays open while the pointer is on it. */
+(function () {
+  const ic = document.querySelector(".isoc .dsc"),
+    card = $("dtip");
+  if (!ic || !card) return;
+  let t;
+  const isOn = () => card.classList.contains("on");
+  function show() {
+    clearTimeout(t);
+    if (isOn()) return;
+    const r = ic.getBoundingClientRect(),
+      w = card.offsetWidth,
+      h = card.offsetHeight,
+      below = r.top - h - 12 < 8,
+      x = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2));
+    card.style.left = x + "px";
+    card.style.top = (below ? r.bottom + 12 : r.top - h - 12) + "px";
+    card.style.setProperty("--ax", r.left + r.width / 2 - x + "px"); // the little arrow points at the icon
+    card.classList.toggle("below", below);
+    card.classList.add("on");
+    ic.setAttribute("aria-expanded", "true");
+  }
+  function hide(now) {
+    clearTimeout(t);
+    t = setTimeout(() => {
+      card.classList.remove("on");
+      ic.setAttribute("aria-expanded", "false");
+    }, now ? 0 : 300);
+  }
+  const touch = (e) => e.pointerType == "touch";
+  ic.addEventListener("pointerenter", (e) => touch(e) || show());
+  ic.addEventListener("pointerleave", (e) => touch(e) || hide());
+  card.addEventListener("pointerenter", (e) => touch(e) || show());
+  card.addEventListener("pointerleave", (e) => touch(e) || hide());
+  ic.addEventListener("click", () => (isOn() && matchMedia("(pointer:coarse)").matches ? hide(1) : show()));
+  ic.addEventListener("keydown", (e) => {
+    if (e.key == "Enter" || e.key == " ") e.preventDefault(), isOn() ? hide(1) : show();
+  });
+  ic.addEventListener("focus", () => ic.matches(":focus-visible") && show()); // keyboard focus only (a tap or click is handled above)
+  const out = (e) => !ic.contains(e.relatedTarget) && !card.contains(e.relatedTarget) && hide();
+  ic.addEventListener("focusout", out);
+  card.addEventListener("focusout", out);
+  document.addEventListener("pointerdown", (e) => isOn() && !ic.contains(e.target) && !card.contains(e.target) && hide(1));
+  document.addEventListener("keydown", (e) => e.key == "Escape" && isOn() && (hide(1), ic.focus()));
+  addEventListener("resize", () => isOn() && hide(1));
+  addEventListener("scroll", (e) => isOn() && !card.contains(e.target) && hide(1), true);
+})();
 /* a room that is out but has no writeup opens on TryHackMe in a new tab (desktop only; phones just get the note above the scroll bar) */
 function openRoom(i, hard, el) {
   if (matchMedia("(pointer:coarse)").matches) return;
