@@ -192,6 +192,10 @@ const DEF_P = {
   sfx: 0.3, // sound-effects volume
   sfxMute: false,
   lang: /^he/i.test(navigator.language || "") ? "he" : "en", // page language
+  vmute: true, // the cabin is always silent while a writeup video plays
+  vdim: true, // dim the page around a playing writeup video
+  wmode: "full", // writeup detail level: speed | quick | full | custom
+  wshow: ["notes", "tldr", "q-room", "q-ex", "q-extra", "hints", "personal"], // what "custom" shows
 };
 /* texts: see js/i18n.js */
 const T = (k, ...a) => {
@@ -202,14 +206,22 @@ const T = (k, ...a) => {
   D3 = () => P.d3 && P.anim; // the 3D dreidel needs WebGL *and* animations on
 let panelsBuilt = false;
 const S = CONTENT.aoc.map((r) => r.state);
-let P = { ...DEF_P },
-  $ = (id) => document.getElementById(id);
+let P = { ...DEF_P, wshow: [...DEF_P.wshow] },
+  $ = (id) => document.getElementById(id),
+  vidEl = null; // the writeup video that is playing right now (see "writeup videos")
+/* a room's team (rooms.json "team") colors its ornament; rooms without a team are green (the star stays gold) */
+const lc = (v) => String(v || "").trim().toLowerCase();
+const TEAMC = { blue: "#1a7ceb", red: "#eb1000", purple: "#a605eb" },
+  NOTEAM = "#1fb84a",
+  /* the painted bauble is recolored in CSS (grayscale → sepia → hue-rotate): the turn, in degrees, that lands on each color */
+  TEAMH = { blue: 174, red: -34, purple: 244 },
+  NOTEAMH = 99;
 /* ---------- build the interactive layer ---------- */
 (function () {
   let h = "";
   ORN.forEach(
-    ([x, y, c, r], i) =>
-      (h += `<button class="orn" data-i="${i}" style="--x:${(x / 13.76).toFixed(3)};--y:${(y / 7.68).toFixed(3)};--dm:${((2 * (r - 0.9)) / 13.76).toFixed(3)};--c:${c}"><span class="n">${i}</span></button>`),
+    ([x, y, , r], i) =>
+      (h += `<button class="orn" data-i="${i}" style="--x:${(x / 13.76).toFixed(3)};--y:${(y / 7.68).toFixed(3)};--dm:${((2 * (r - 0.9)) / 13.76).toFixed(3)};--c:${TEAMC[lc((CONTENT.aoc[i] || {}).team)] || NOTEAM};--hr:${TEAMH[lc((CONTENT.aoc[i] || {}).team)] ?? NOTEAMH}"><span class="n">${i}</span></button>`),
   );
   h += `<button class="orn star" data-i="24" style="--x:${(STAR[0] / 13.76).toFixed(3)};--y:${(STAR[1] / 7.68).toFixed(3)};--c:#ffd36b"><i class="g"></i><i class="b"></i><span class="n">24</span></button>`;
   $("orns").innerHTML = h;
@@ -262,7 +274,7 @@ let track = 0,
 P.tracks = TR.map(() => true);
 /* settings are remembered in this browser (not the theme or the fire: the room always starts dark and lit) */
 const KEY = "cabin.settings.v3",
-  SAVED = ["anim", "snow", "lights", "fx", "d3", "music", "muteW", "sfx", "sfxMute", "lang"];
+  SAVED = ["anim", "snow", "lights", "fx", "d3", "music", "muteW", "sfx", "sfxMute", "lang", "vdim", "wshow"]; // wmode is not saved: every visit starts on Full Walkthrough
 function saveSettings() {
   try {
     const o = { mVol, mMute, tracks: P.tracks };
@@ -277,17 +289,22 @@ function saveSettings() {
     if (typeof o.mVol == "number") mVol = cl(o.mVol);
     if (typeof o.mMute == "boolean") mMute = o.mMute;
     if (Array.isArray(o.tracks) && o.tracks.length == TR.length && o.tracks.some(Boolean)) P.tracks = o.tracks.map(Boolean);
+    if (!Array.isArray(P.wshow)) P.wshow = [...DEF_P.wshow];
+    P.wshow = P.wshow.filter((k) => DEF_P.wshow.includes(k));
+    if (!["speed", "quick", "full", "custom"].includes(P.wmode)) P.wmode = "full";
   } catch (e) {}
   track = P.tracks.indexOf(true);
   A.music.src = TR[track][1];
 })();
-const SV = () => (P.sfxMute ? 0 : P.sfx),
+/* hush(): a writeup video is playing and the cabin should keep quiet meanwhile */
+const hush = () => !!vidEl && P.vmute,
+  SV = () => (P.sfxMute || hush() ? 0 : P.sfx),
   tryPlay = (el) => {
     const r = el.play();
     if (r && r.catch) r.catch(() => {});
   };
 function aApply() {
-  A.music.volume = cl(mMute ? 0 : mVol);
+  A.music.volume = cl(mMute || hush() ? 0 : mVol);
   A.fire.volume = cl(VOL.fire * SV());
   if (!A.wind.paused && !wfd) A.wind.volume = cl(VOL.wind * SV());
   A.purr.volume = cl(VOL.purr * SV());
@@ -477,15 +494,40 @@ function renderCandles() {
       h = CANH[k],
       st = H[h],
       lab = h + 1,
-      state = ["locked", "available — unlit", "lit, open writeup"][st];
+      state = ["locked", "out, writeup in progress", "lit, open writeup"][st];
     s += `<g class="cdl${st == 2 ? " pub" : st == 1 ? " av" : ""}" data-hard="${h}" tabindex="0" role="button" aria-label="Hard room ${lab}, ${String(HN[h]).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;")}: ${state}"><rect class="hit" x="${x - 10}" y="${t - 22}" width="20" height="${b - t + 38}" fill="transparent"/>`;
     if (st == 0) s += `<rect x="${x - 4.4}" y="${t - 1}" width="8.8" height="${b - t + 2}" rx="3" fill="#05070d" opacity=".62"/>`;
     else s += `<line x1="${x}" y1="${t - 1}" x2="${x}" y2="${t - 4}" stroke="#2a2118" stroke-width="1.1"/>`;
+    /* a room with a team: a thin stripe in the team color winds around the candle, like a candy cane */
+    const tc = st && TEAMC[lc((CONTENT.hard[h] || {}).team)];
+    if (tc) {
+      /* bands along the front half of a helix (x = sin, so they bend where the candle turns away), shaded towards the sides,
+         under a thin glossy highlight */
+      const r = 4.3,
+        pitch = 13,
+        rise = pitch * 0.38,
+        w = 2.1,
+        pt = (a, y0, k) => `${(x + r * Math.sin(a)).toFixed(2)} ${(y0 - (rise * k) / 12).toFixed(2)}`;
+      let ln = "";
+      for (let y0 = t - rise; y0 < b + rise + 4; y0 += pitch / 2) {
+        let up = "",
+          dn = "";
+        for (let k = 0; k <= 12; k++) {
+          const a = -Math.PI / 2 + (Math.PI * k) / 12;
+          up += `${k ? "L" : "M"}${pt(a, y0, k)}`;
+          dn = `L${pt(a, y0 + w, k)}` + dn;
+        }
+        ln += up + dn + "Z";
+      }
+      s += `<clipPath id="cc${h}"><rect x="${x - 3.5}" y="${t + 0.6}" width="7" height="${b - t - 0.6}" rx="2.2"/></clipPath><g clip-path="url(#cc${h})" class="ccw ccb"><path d="${ln}" fill="${tc}"/><path d="${ln}" fill="url(#ccx)"/><path d="${ln}" fill="url(#ccy)"/></g><g clip-path="url(#cc${h})" class="ccw cch"><rect x="${x - 4.1}" y="${t}" width="8.2" height="${b - t}" fill="url(#cch)"/></g>`;
+    }
     if (st == 2)
       s += `<circle class="halo" cx="${x}" cy="${t - 11}" r="30" fill="url(#hg)"/><path class="flame" d="M${x} ${t - 3}C${x + 3.8} ${t - 6} ${x + 3.2} ${t - 13} ${x} ${t - 20}C${x - 3.2} ${t - 13} ${x - 3.8} ${t - 6} ${x} ${t - 3}Z" fill="url(#fw)"/><path class="flame" d="M${x} ${t - 3.5}C${x + 1.6} ${t - 5.5} ${x + 1.4} ${t - 9} ${x} ${t - 12}C${x - 1.4} ${t - 9} ${x - 1.6} ${t - 5.5} ${x} ${t - 3.5}Z" fill="#fff8dc"/>`;
     s += `<text class="cn" x="${x}" y="${b + 10}" text-anchor="middle">${lab}</text></g>`;
   });
-  $("cg").innerHTML = s;
+  /* shading for the candle stripes: full in the lit middle, fading to the edges */
+  const defs = `<defs><linearGradient id="ccg" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".3" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity=".3"/></linearGradient><mask id="ccm" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#ccg)"/></mask><linearGradient id="ccx" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-opacity=".78"/><stop offset=".2" stop-opacity=".3"/><stop offset=".4" stop-opacity="0"/><stop offset=".66" stop-opacity=".18"/><stop offset="1" stop-opacity=".8"/></linearGradient><linearGradient id="ccy" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-opacity=".05"/><stop offset=".5" stop-opacity=".15"/><stop offset="1" stop-opacity=".55"/></linearGradient><linearGradient id="cch" x1="0" x2="1" y1="0" y2="0"><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".34" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".82" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></linearGradient></defs>`;
+  $("cg").innerHTML = defs + s;
 }
 /* the dreidel is always there; until hard room 10 is out it is greyed and its legend row is hidden */
 function dreSync() {
@@ -494,7 +536,7 @@ function dreSync() {
     s = H[9],
     d3 = window.THREE && dr && D3(),
     src = P.theme == "light" ? "img/dreidel_still_light.webp" : "img/dreidel_still_dark.webp",
-    st = ["locked", "available — standing still", "spinning, open writeup"][s];
+    st = ["locked", "out, writeup in progress", "spinning, open writeup"][s];
   c.style.display = d3 ? "block" : "none";
   im.style.display = d3 ? "none" : "block";
   if (im.getAttribute("src") != src) im.src = src;
@@ -504,6 +546,7 @@ function dreSync() {
   });
 }
 function sync() {
+  if (panelsBuilt) vdUI(); // ⚙ Settings → "dim" switch changed
   document.body.classList.toggle("fireoff", !P.fire);
   aApply();
   const d = document.documentElement;
@@ -514,7 +557,7 @@ function sync() {
   document.querySelectorAll("#orns .orn").forEach((b) => {
     const i = +b.dataset.i,
       s = S[i],
-      st = ["locked", "available — no writeup yet", "published — open writeup"][s];
+      st = ["locked", "out — writeup in progress", "published — open writeup"][s];
     b.className = "orn" + (i == 24 ? " star" : "") + " s" + s;
     b.setAttribute("aria-label", `Room ${i}, ${NAMES[i]}: ${st}`);
   });
@@ -757,15 +800,17 @@ function ltShow(el, text, wide) {
   LTIP.classList.toggle("below", below);
   LTIP.classList.add("on");
 }
-/* hidden flags in writeups: hovering (or focusing) one says why; phones get the same note as a message on tap */
+/* hover/focus tooltips: hidden flags say why they are hidden; anything with data-tip shows that text. Phones get it as a message on tap */
+const TIPS = "code[data-rd],[data-tip]";
 function rdShow(e) {
-  const c = e.target.closest && e.target.closest("code[data-rd]");
+  const c = e.target.closest && e.target.closest(TIPS);
   if (!c || ltKey) return;
-  if (e.type == "click") return void (matchMedia("(pointer:coarse)").matches && toast(T("redacted")));
-  ltShow(c, T("redacted"), true);
+  const tx = c.dataset.tip || T("redacted");
+  if (e.type == "click") return void (matchMedia("(pointer:coarse)").matches && !c.matches("img.zoom") && toast(tx));
+  ltShow(c, tx, true);
 }
 function rdHide(e) {
-  if (!ltKey && e.target.closest && e.target.closest("code[data-rd]")) LTIP.classList.remove("on");
+  if (!ltKey && e.target.closest && e.target.closest(TIPS)) LTIP.classList.remove("on");
 }
 document.addEventListener("mouseover", rdShow);
 document.addEventListener("focusin", rdShow);
@@ -826,26 +871,16 @@ addEventListener("resize", () => ltEl && ltOff());
   addEventListener("resize", () => isOn() && hide(1));
   addEventListener("scroll", (e) => isOn() && !card.contains(e.target) && hide(1), true);
 })();
-/* a room that is out but has no writeup opens on TryHackMe in a new tab (desktop only; phones just get the note above the scroll bar) */
-function openRoom(i, hard, el) {
-  if (matchMedia("(pointer:coarse)").matches) return;
-  if (el && !ltArm((hard ? "h" : "r") + i, el)) return;
-  window.open(roomUrl(i, hard), "_blank", "noopener,noreferrer");
-}
 function clickH(k, el) {
   if (H[k] == 2) SFX.glass();
   if (k == 9 && H[9] == 1 && dr && !dr.one) dr.one = performance.now();
-  if (H[k] == 2) openW(k + 1, null, true, el);
-  else if (H[k] == 1) {
-    openRoom(k + 1, true, el);
-  } else toast(T("lockedH", k + 1));
+  if (H[k]) openW(k + 1, null, true, el); // out rooms without a writeup open too: the room details + "in progress"
+  else toast(T("lockedH", k + 1));
 }
 function click(i, el) {
   if (S[i] == 2) SFX.glass();
-  if (S[i] == 2) openW(i, null, false, el);
-  else if (S[i] == 1) {
-    openRoom(i, false, el);
-  } else toast(T("locked", i));
+  if (S[i]) openW(i, null, false, el); // out rooms without a writeup open too: the room details + "in progress"
+  else toast(T("locked", i));
 }
 $("orns").addEventListener("click", (e) => {
   const b = e.target.closest(".orn");
@@ -884,6 +919,498 @@ const IC = (inner) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="non
     IC('<g class="ic-on"><path d="M12 1.5c1.9 2.4 3 4 3 5.4a3 3 0 11-6 0c0-1.4 1.1-3 3-5.4z" fill="#ffb347" stroke="#e07b00"/><path d="M12 9.5v2" stroke="#6b4a20"/></g>').replace("</svg>", "") +
     '<g class="ic-off"><path d="M12 11.5v-2" /><path d="M12 7c-1.4-1 1.4-2.2 0-3.8M14.6 6.6c-1-.8 1-1.8 0-3" opacity=".6"/></g><path d="M8 11.5h8V21H8z" fill="rgba(255,236,190,.28)"/><path d="M6 21.5h12"/></svg>';
 
+/* ---------- writeup layout: title + divider, Overview (meta from rooms.json), Video Walkthrough, Writeup (detail filter), Wrap-up ---------- */
+const DIFF = ["info", "easy", "medium", "hard", "insane"],
+  KINDS = ["notes", "tldr", "q-room", "q-ex", "q-extra", "hints", "personal"],
+  MODES = { speed: ["q-room"], quick: ["q-room", "q-ex", "hints", "tldr"], full: KINDS },
+  SVG = (p, vb = "0 0 24 24") => `<svg viewBox="${vb}" aria-hidden="true">${p}</svg>`,
+  CT_IC = {
+    website: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.6h.01M9.3 6.6h.01M12 9v11"/>',
+    vm: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 8l2.5 2L7 12M11.5 12h4"/>',
+    file: '<path d="M20.5 11.5l-8.4 8.4a5 5 0 01-7-7L13.6 4.4a3.4 3.4 0 014.8 4.8L9.9 17.7a1.7 1.7 0 01-2.4-2.4l7.8-7.8"/>',
+    network: '<circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="19" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M12 7.4v4.1M12 11.5L6.6 17.2M12 11.5l5.4 5.7"/>',
+    cloud: '<path d="M7 18.5a4.5 4.5 0 01-.6-9A6 6 0 0118 9a4.75 4.75 0 01-.5 9.5z"/>',
+    agent: '<rect x="4" y="7" width="16" height="11" rx="3"/><path d="M12 7V4.5M10.5 4h3M9 21l2.5-3M9.5 12h.01M14.5 12h.01M10 15h4"/>',
+  },
+  SHIELD = '<path d="M12 2.8l7.5 3v5.4c0 4.6-3.1 8.2-7.5 10-4.4-1.8-7.5-5.4-7.5-10V5.8z"/>',
+  DIVIDER = (k) => `<img class="wdiv wd-${k}" src="content/img/dividers/aoc-${k}.webp" alt="" aria-hidden="true" data-fit>`;
+function metaBar(room) {
+  const parts = [],
+    d = DIFF.indexOf(lc(room.difficulty)),
+    team = lc(room.team),
+    ct = (Array.isArray(room.content) ? room.content : []).map(lc).filter((c) => CT_IC[c]),
+    tags = (Array.isArray(room.tags) ? room.tags : []).filter(Boolean);
+  if (d >= 0) {
+    const bars = [0, 1, 2, 3, 4].map((k) => `<rect x="${k * 4.2}" y="${12 - k * 3}" width="3" height="${4 + k * 3}" rx="1"${k <= d ? ' class="on"' : ""}/>`).join("");
+    parts.push(`<span class="mchip mdiff d-${DIFF[d]}" tabindex="0" data-tip="${T("mDiff")}: ${T("d_" + DIFF[d])}">${SVG(bars, "0 0 20 16")}<span>${T("d_" + DIFF[d])}</span></span>`);
+  }
+  if (TEAMC[team]) parts.push(`<span class="mchip mteam t-${team}">${SVG(SHIELD)}<span>${T("team_" + team)}</span></span>`);
+  if (ct.length) parts.push(`<span class="mcont" role="list" aria-label="${T("mContent")}">${ct.map((c) => `<span class="mci" role="listitem" tabindex="0" data-tip="${T("ct_" + c)}" aria-label="${T("ct_" + c)}">${SVG(CT_IC[c])}</span>`).join("")}</span>`);
+  if (tags.length) parts.push(`<span class="mtags" aria-label="${T("mTags")}">${tags.map((t) => `<span class="tag">#${MD.esc(String(t))}</span>`).join("")}</span>`);
+  return parts.length ? `<div class="meta">${parts.join("")}</div>` : "";
+}
+function wuMenu() {
+  return (
+    `<div class="wmode"><div class="wseg" role="radiogroup" aria-label="${T("wmLabel")}">` +
+    ["speed", "quick", "full", "custom"].map((m) => `<button type="button" role="radio" data-m="${m}">${T("wm_" + m)}</button>`).join("") +
+    `</div><p class="wmh"></p><div class="wcust" hidden>` +
+    KINDS.map((k) => `<label class="wck"><input type="checkbox" data-f="${k}"><i aria-hidden="true"></i><span>${T("wf_" + k)}</span></label>`).join("") +
+    `</div></div><p class="wempty" hidden>${T("wEmpty")}</p>`
+  );
+}
+const SEC = (key, title, body, open) =>
+  `<details class="sec l1 msec m-${key}"${open ? " open" : ""}><summary><h3 class="h1">${title}</h3></summary><div class="sc">${body}</div></details>`;
+/* the Overview is short and always shown: no heading, no folding */
+const OVERVIEW = (body) => `<div class="msec m-overview">${body}</div>`;
+/* the room's walkthrough video (rooms.json "video") closes the Overview */
+const ovVideo = (room) => (room.video ? `<div class="ovid">${MD.video(room.video, T("sVideo"), T("wExt"), T("vdimBtn"))}</div>` : "");
+/* the writeup body for room (lg = language of the markdown) */
+function wuBody(room, lg, ui) {
+  if (!room.md[lg]) {
+    const meta = metaBar(room),
+      wip = (k) => `<p class="wwip">${T(k)}</p>`,
+      out = [OVERVIEW((meta || wip("wipOv")) + ovVideo(room))];
+    out.push(SEC("writeup", T("sWriteup"), wip("wipW"), true), SEC("wrapup", T("sWrapup"), wip("wipWr"), true));
+    return DIVIDER("title") + out.join(DIVIDER("section"));
+  }
+  const doc = MD.parse(room.md[lg], ui),
+    ov = doc.sections.find((s) => s.key == "overview"),
+    out = [OVERVIEW(metaBar(room) + (ov ? ov.html : "") + ovVideo(room))];
+  for (const s of doc.sections)
+    if (s.key != "overview")
+      out.push(
+        SEC(
+          s.key,
+          s.key == "writeup" ? T("sWriteup") : s.key == "wrapup" ? T("sWrapup") : MD.inline(s.title),
+          (s.key == "writeup" ? wuMenu() : "") + s.html,
+          true,
+        ),
+      );
+  return DIVIDER("title") + out.join(DIVIDER("section"));
+}
+
+/* ---------- card stacks: slide between cards (arrows, swipe, ←/→); the box's height follows the current card ---------- */
+const stCards = (st) => [...st.querySelector(":scope > .sv > .st").children].filter((c) => !c.hidden && !c.classList.contains("fh"));
+const RO = window.ResizeObserver ? new ResizeObserver((es) => es.forEach((e) => stH(e.target.closest(".stack")))) : null;
+function stH(st) {
+  const c = st && st.querySelector(":scope > .sv > .st > .card.on");
+  if (c) st.querySelector(":scope > .sv").style.height = c.offsetHeight + "px";
+}
+function stShow(st, i, instant) {
+  const cs = stCards(st),
+    n = cs.length,
+    tr = st.querySelector(":scope > .sv > .st");
+  st.classList.toggle("one", n <= 1);
+  if (!n) return;
+  i = Math.max(0, Math.min(n - 1, i | 0));
+  st._i = i;
+  const rtl = getComputedStyle(st).direction == "rtl";
+  if (instant || NOANIM()) tr.style.transition = "none";
+  tr.style.transform = `translateX(${(rtl ? 1 : -1) * i * 100}%)`;
+  if (instant || NOANIM()) tr.offsetWidth, (tr.style.transition = "");
+  [...tr.children].forEach((c) => {
+    const on = c === cs[i];
+    c.classList.toggle("on", on);
+    c.inert = !on;
+    if (RO && !c._ro) RO.observe(c), (c._ro = 1);
+  });
+  st.querySelector(":scope > .cnav .cct").textContent = `${i + 1} / ${n}`;
+  st.querySelector(":scope > .cnav .sp").disabled = i == 0;
+  st.querySelector(":scope > .cnav .sn").disabled = i == n - 1;
+  stH(st);
+  wuFit(st);
+}
+const stGo = (st, d) => stShow(st, (st._i || 0) + d);
+
+/* ---------- hints: each click adds the next hint card under the answer; the button goes when none are left ---------- */
+function hintLabel(b) {
+  const st = b.closest(".q").querySelector(".hstack .stack"),
+    shown = [...st.querySelector(".st").children].filter((c) => !c.hidden).length;
+  b.querySelector("small").textContent = `${shown + 1}/${b.dataset.total}`;
+}
+function hintNext(b) {
+  const hs = b.closest(".q").querySelector(".hstack"),
+    st = hs.querySelector(".stack"),
+    cards = [...st.querySelector(".st").children],
+    next = cards.find((c) => c.hidden);
+  if (next) {
+    next.hidden = false;
+    hs.hidden = false;
+    stShow(st, cards.filter((c) => !c.hidden).length - 1);
+  }
+  if (!cards.some((c) => c.hidden)) {
+    const q = b.closest(".q");
+    b.remove();
+    q.classList.add("hdone");
+  } else hintLabel(b);
+}
+
+/* ---------- writeup filter: Speedrun / Quick Guide / Full Walkthrough / Custom ---------- */
+const wuOn = () => new Set(P.wmode == "custom" ? P.wshow : MODES[P.wmode] || KINDS);
+function wuMenuSync(w) {
+  const on = wuOn();
+  w.querySelectorAll(".wseg [data-m]").forEach((b) => b.setAttribute("aria-checked", b.dataset.m == P.wmode));
+  w.querySelector(".wcust").hidden = P.wmode != "custom";
+  w.querySelector(".wmh").textContent = T("wmH_" + P.wmode);
+  w.querySelectorAll(".wcust [data-f]").forEach((i) => (i.checked = on.has(i.dataset.f)));
+}
+function wuFilter(sheet) {
+  const w = sheet.querySelector(".msec.m-writeup");
+  if (!w || !w.querySelector(".wmode")) return; // no writeup yet: nothing to filter
+  const on = wuOn();
+  wuMenuSync(w);
+  w.querySelectorAll(".fh").forEach((e) => e.classList.remove("fh"));
+  w.querySelectorAll("[data-k]").forEach((e) => e.classList.toggle("fh", !on.has(e.dataset.k)));
+  w.classList.toggle("nohints", !on.has("hints"));
+  const seen = (el) => [...el.querySelectorAll("[data-k]")].some((x) => !x.closest(".fh"));
+  /* a card with nothing left drops out of its stack, an empty stack hides (deepest first), then empty folding sections */
+  [...w.querySelectorAll(".stack:not(.hints)")]
+    .sort((a, b) => b.dataset.depth - a.dataset.depth)
+    .forEach((st) => {
+      let any = false;
+      for (const c of st.querySelector(".st").children) {
+        const v = seen(c);
+        c.classList.toggle("fh", !v);
+        any = any || v;
+      }
+      st.classList.toggle("fh", !any);
+    });
+  [...w.querySelectorAll(".sc details.sec")].reverse().forEach((d) => d.classList.toggle("fh", !seen(d)));
+  w.querySelector(".wempty").hidden = seen(w);
+  w.querySelectorAll(".stack:not(.hints)").forEach((st) => stShow(st, st._i || 0, true));
+}
+function setWMode(m) {
+  if (m == "custom" && P.wmode != "custom") P.wshow = [...wuOn()]; // Custom starts from what was showing
+  P.wmode = m;
+  saveSettings();
+  wuFilter($("sheet"));
+}
+
+/* ---------- smart tables: too wide → shrunk to fit with "click to expand"; expanded → full size, scrollable ---------- */
+function tblFit(tw) {
+  if (!tw.offsetParent || tw.classList.contains("open")) return;
+  const t = tw.querySelector("table");
+  t.style.zoom = "";
+  tw.classList.remove("fit");
+  const cw = tw.clientWidth,
+    sw = t.scrollWidth;
+  if (sw > cw + 2) {
+    t.style.zoom = (cw / sw).toFixed(4);
+    tw.classList.add("fit");
+  }
+}
+/* images: clickable to full size only when the real picture is bigger than what is shown */
+function imgFit(img) {
+  if (img.hasAttribute("data-fit") || !img.complete || !img.offsetParent) return;
+  const z = img.naturalWidth > img.clientWidth + 8;
+  img.classList.toggle("zoom", z);
+  if (z) {
+    img.tabIndex = 0;
+    img.setAttribute("role", "button");
+    img.dataset.tip = T("imgOpen");
+  } else img.removeAttribute("tabindex"), img.removeAttribute("role"), delete img.dataset.tip;
+}
+/* re-measures tables and images in el (the sheet, or a card/section that just appeared) */
+function wuFit(el) {
+  el.querySelectorAll(".tw").forEach((tw) => {
+    if (!tw.querySelector(".tex"))
+      tw.insertAdjacentHTML("afterbegin", `<button class="tex" type="button">⤢ ${T("tExpand")}</button><button class="tcl" type="button">⤡ ${T("tCollapse")}</button>`);
+    tblFit(tw);
+  });
+  el.querySelectorAll("img.wimg").forEach(imgFit);
+}
+function lbOpen(img) {
+  const lb = $("lbox"),
+    i = lb.querySelector("img");
+  i.src = img.currentSrc || img.src;
+  i.alt = img.alt;
+  lb.hidden = false;
+  lb._from = img;
+  lb.querySelector(".lbs").scrollTo(0, 0);
+  lb.querySelector(".lbx").focus();
+}
+function lbClose() {
+  const lb = $("lbox");
+  if (lb.hidden) return false;
+  lb.hidden = true;
+  lb.querySelector("img").removeAttribute("src");
+  lb._from && lb._from.focus && lb._from.focus();
+  return true;
+}
+$("lbox").addEventListener("click", (e) => e.target.tagName != "IMG" && lbClose());
+document.addEventListener("keydown", (e) => e.key == "Escape" && lbClose() && e.stopImmediatePropagation(), true);
+
+/* everything the writeup needs once its HTML is in place */
+function wuInit(sheet) {
+  sheet.querySelectorAll(".hbtn").forEach(hintLabel);
+  sheet.querySelectorAll(".stack").forEach((st) => stShow(st, 0, true));
+  wuFilter(sheet);
+  wuFit(sheet);
+}
+(function () {
+  const sh = $("sheet");
+  sh.addEventListener("click", (e) => {
+    const t = e.target;
+    if (!t.closest) return;
+    let b;
+    if ((b = t.closest(".cnav .sp, .cnav .sn"))) return stGo(b.closest(".stack"), b.classList.contains("sn") ? 1 : -1);
+    if ((b = t.closest(".hbtn"))) return hintNext(b);
+    if ((b = t.closest(".wseg [data-m]"))) return setWMode(b.dataset.m);
+    if ((b = t.closest(".tw .tcl"))) {
+      const tw = b.closest(".tw");
+      tw.classList.remove("open");
+      tblFit(tw);
+      tw.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    if ((b = t.closest(".tw.fit:not(.open)"))) {
+      b.classList.remove("fit");
+      b.querySelector("table").style.zoom = "";
+      b.classList.add("open");
+      return;
+    }
+    if ((b = t.closest("img.wimg.zoom"))) return lbOpen(b);
+  });
+  sh.addEventListener("change", (e) => {
+    const f = e.target.dataset && e.target.dataset.f;
+    if (!f) return;
+    P.wshow = [...sh.querySelectorAll(".wcust [data-f]")].filter((i) => i.checked).map((i) => i.dataset.f);
+    saveSettings();
+    wuFilter(sh);
+  });
+  sh.addEventListener("keydown", (e) => {
+    const t = e.target;
+    if ((e.key == "Enter" || e.key == " ") && t.matches && t.matches("img.wimg.zoom")) return e.preventDefault(), lbOpen(t);
+    if ((e.key == "Enter" || e.key == " ") && t.matches && t.matches(".tw.fit")) return e.preventDefault(), t.click();
+    if (e.key != "ArrowLeft" && e.key != "ArrowRight") return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
+    const st = t.closest && t.closest(".stack");
+    if (!st || st.classList.contains("one")) return;
+    e.preventDefault();
+    const rtl = getComputedStyle(st).direction == "rtl";
+    stGo(st, (e.key == "ArrowRight") != rtl ? 1 : -1);
+  });
+  /* swipe between cards (touch, pen or a mouse drag) */
+  let sw = null;
+  sh.addEventListener("pointerdown", (e) => {
+    const sv = e.target.closest && e.target.closest(".sv");
+    sw = sv && !sv.parentElement.classList.contains("one") ? { st: sv.parentElement, x: e.clientX, y: e.clientY, id: e.pointerId } : null;
+  });
+  sh.addEventListener("pointerup", (e) => {
+    if (!sw || e.pointerId != sw.id) return;
+    const dx = e.clientX - sw.x,
+      dy = e.clientY - sw.y,
+      st = sw.st;
+    sw = null;
+    if (Math.abs(dx) < 45 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
+    const rtl = getComputedStyle(st).direction == "rtl";
+    stGo(st, (dx < 0) != rtl ? 1 : -1);
+  });
+  /* a folded section that opens, or a picture that finishes loading, may need measuring */
+  sh.addEventListener("toggle", (e) => e.target.open && (wuFit(e.target), e.target.querySelectorAll(".stack").forEach(stH)), true);
+  sh.addEventListener("load", (e) => e.target.matches && e.target.matches("img.wimg") && imgFit(e.target), true);
+  let rz;
+  addEventListener("resize", () => {
+    clearTimeout(rz);
+    rz = setTimeout(() => $("modal").classList.contains("on") && wuFit(sh), 150);
+  });
+})();
+
+/* ---------- writeup videos: while one plays the cabin keeps quiet and (with the "dim while playing" switch under it) the page around it dims ---------- */
+let vdRaf = 0;
+function vidSet(el) {
+  if (vidEl === el) return;
+  vidEl = el;
+  if (!el) $("vdim").classList.remove("on"); // the dimming lifts at once
+  aApply();
+  if (el && !vdRaf) vdRaf = requestAnimationFrame(vdLoop);
+  vdLock();
+}
+/* while the page is dimmed around a playing video, the video glides to the middle of the writeup and the writeup stops scrolling */
+let vdLocked = false,
+  vdT;
+function vdLock() {
+  const sb = $("sheet").querySelector(".sbody"),
+    on = !!(vidEl && P.vdim && vidEl.isConnected && sb);
+  clearTimeout(vdT);
+  if (!on) {
+    vdLocked = false;
+    if (sb) sb.classList.remove("vlock");
+    return;
+  }
+  if (vdLocked) return;
+  vdLocked = true;
+  const r = vidEl.getBoundingClientRect(),
+    sr = sb.getBoundingClientRect(),
+    bar = sb.querySelector(".top").offsetHeight,
+    mid = sr.top + bar + (sr.height - bar) / 2;
+  sb.scrollTo({ top: sb.scrollTop + (r.top + r.height / 2 - mid), behavior: NOANIM() ? "auto" : "smooth" });
+  vdT = setTimeout(() => vdLocked && sb.classList.add("vlock"), NOANIM() ? 0 : 700); // after the glide, scrolling is switched off
+}
+/* until then, the reader's own wheel / touch / keys don't scroll it */
+const vdBlock = (e) => {
+  if (!vdLocked) return;
+  if (e.type == "keydown" && !["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(e.key)) return;
+  if (e.type == "keydown" && /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(e.target.tagName) && e.key == " ") return;
+  e.preventDefault();
+};
+["wheel", "touchmove"].forEach((ev) => addEventListener(ev, vdBlock, { passive: false }));
+addEventListener("keydown", vdBlock);
+/* the "dim while playing" switches under the videos: one remembered setting for all of them */
+function vdUI() {
+  $("sheet").querySelectorAll(".vdt").forEach((b) => b.setAttribute("aria-pressed", P.vdim));
+  if (!P.vdim) $("vdim").classList.remove("on");
+  vdLock();
+}
+function vdToggle() {
+  P.vdim = !P.vdim;
+  saveSettings();
+  panelSync();
+  vdUI();
+}
+function vdLoop() {
+  const d = $("vdim");
+  if (!vidEl || !vidEl.isConnected || !$("modal").classList.contains("on")) {
+    d.classList.remove("on");
+    vdRaf = 0;
+    if (vidEl) vidSet(null);
+    return;
+  }
+  /* the clear window covers the video and the row under it (the "dim" switch stays reachable) */
+  const box = vidEl.closest(".vid") || vidEl,
+    r = box.getBoundingClientRect(),
+    bar = box.nextElementSibling && box.nextElementSibling.classList.contains("vbar") ? box.nextElementSibling.getBoundingClientRect() : null,
+    b = bar ? Math.max(r.bottom, bar.bottom + 6) : r.bottom;
+  d.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${b - r.top}px`;
+  d.classList.toggle("on", P.vdim);
+  vdRaf = requestAnimationFrame(vdLoop);
+}
+const YT_O = "https://www.youtube.com";
+/* pause the playing video (players are asked by message) and give the page back */
+function vidStop() {
+  const f = vidEl;
+  vidSet(null);
+  if (!f) return;
+  f._quiet = Date.now() + 1500; // a "still playing" report on its way doesn't dim the page again
+  if (f.tagName == "VIDEO") return f.pause();
+  if (f.src.startsWith(YT_O)) f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "pauseVideo", args: [], id: 1, channel: "widget" }), YT_O);
+  else if (/player\.vimeo\.com/.test(f.src)) f.contentWindow.postMessage(JSON.stringify({ method: "pause" }), "https://player.vimeo.com");
+}
+addEventListener("message", (e) => {
+  if (!/^https:\/\/(www\.youtube(-nocookie)?\.com|player\.vimeo\.com)$/.test(e.origin)) return;
+  const f = [...$("sheet").querySelectorAll("iframe")].find((x) => x.contentWindow === e.source);
+  if (!f) return;
+  let d = e.data;
+  try {
+    if (typeof d == "string") d = JSON.parse(d);
+  } catch (_) {
+    return;
+  }
+  if (!d) return;
+  if (d.event == "ready" && /vimeo/.test(e.origin)) return vimeoListen(f);
+  let st = null; // 1 playing · 0 stopped
+  if (d.event == "onStateChange") st = d.info;
+  else if (d.event == "infoDelivery" && d.info && d.info.playerState != null) st = d.info.playerState;
+  else if (d.event == "play" || d.event == "playing") st = 1;
+  else if (d.event == "pause" || d.event == "ended" || d.event == "finish") st = 0;
+  if (st === 1 && !(f._quiet > Date.now())) vidSet(f);
+  else if ((st === 0 || st === 2) && vidEl === f) vidSet(null);
+});
+const vimeoListen = (f) =>
+  ["play", "pause", "ended"].forEach((v) => f.contentWindow.postMessage(JSON.stringify({ method: "addEventListener", value: v }), "https://player.vimeo.com"));
+/* players only report their state after being asked to */
+$("sheet").addEventListener(
+  "load",
+  (e) => {
+    const f = e.target;
+    if (f.tagName != "IFRAME") return;
+    if (f.src.startsWith(YT_O)) {
+      const say = (o) => f.contentWindow.postMessage(JSON.stringify({ ...o, id: 1, channel: "widget" }), YT_O);
+      say({ event: "listening" });
+      say({ event: "command", func: "addEventListener", args: ["onStateChange"] });
+    } else if (/player\.vimeo\.com/.test(f.src)) vimeoListen(f);
+  },
+  true,
+);
+["play", "pause", "ended"].forEach((ev) =>
+  $("sheet").addEventListener(
+    ev,
+    (e) => {
+      if (e.target.tagName != "VIDEO") return;
+      if (ev == "play") vidSet(e.target);
+      else if (vidEl === e.target) vidSet(null);
+    },
+    true,
+  ),
+);
+
+/* a YouTube thumbnail was clicked: load the real player in its place and start it. The page counts it as playing right away
+   (cabin quiet, page dimmed); the player's own pause / end messages undo that */
+function ytStart(b) {
+  const id = b.closest(".vyt").dataset.yt,
+    f = document.createElement("iframe");
+  f.src = `${YT_O}/embed/${encodeURIComponent(id)}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
+  f.title = b.getAttribute("aria-label").replace(/^▶\s*/, "");
+  f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube won't play without knowing the embedding site
+  b.replaceWith(f);
+  vidSet(f);
+}
+
+/* ---------- jump between sections: the ☰ button in the writeup bar lists the main sections and the writeup's parts ---------- */
+const TOC_IC = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>';
+let tocEls = [];
+const tocMenu = () => $("wtocm");
+function tocClose() {
+  const m = tocMenu();
+  if (m) m.remove(), $("wtoc") && $("wtoc").setAttribute("aria-expanded", "false");
+}
+function tocToggle() {
+  if (tocMenu()) return tocClose();
+  const sb = $("sheet").querySelector(".sbody"),
+    vis = (el) => !el.closest(".fh, [hidden]"),
+    name = (d) => d.querySelector(":scope > summary").textContent.trim(),
+    items = [{ el: sb.querySelector(":scope > h2"), t: T("sOverview"), l: 1 }];
+  sb.querySelectorAll(":scope > details.msec").forEach((d) => {
+    items.push({ el: d, t: name(d), l: 1 });
+    d.querySelectorAll(":scope > .sc > details.sec").forEach((p) => vis(p) && items.push({ el: p, t: name(p), l: 2 }));
+  });
+  tocEls = items.map((x) => x.el);
+  /* the section the reader is in now (the last one whose top has passed the bar) */
+  const line = sb.querySelector(".top").getBoundingClientRect().bottom + 12;
+  let here = 0;
+  items.forEach((x, i) => x.el.getBoundingClientRect().top <= line && (here = i));
+  const m = document.createElement("nav");
+  m.id = "wtocm";
+  m.setAttribute("aria-label", T("toc"));
+  m.innerHTML = items.map((x, i) => `<button type="button" data-ti="${i}" class="l${x.l}${i == here ? " here" : ""}">${MD.esc(x.t)}</button>`).join("");
+  $("wtoc").after(m);
+  $("wtoc").setAttribute("aria-expanded", "true");
+  (m.querySelector(".here") || m.firstChild).focus({ preventScroll: true });
+}
+function tocGo(i) {
+  const el = tocEls[i],
+    sb = $("sheet").querySelector(".sbody");
+  tocClose();
+  if (!el) return;
+  for (let d = el.closest("details"); d; d = d.parentElement.closest("details")) d.open = true; // unfold the way there
+  const top = el.getBoundingClientRect().top - sb.getBoundingClientRect().top + sb.scrollTop - sb.querySelector(".top").offsetHeight - 10;
+  sb.scrollTo({ top: i == 0 ? 0 : top, behavior: NOANIM() ? "auto" : "smooth" });
+}
+document.addEventListener("pointerdown", (e) => tocMenu() && !e.target.closest("#wtocm, #wtoc") && tocClose(), true);
+document.addEventListener("keydown", (e) => {
+  const m = tocMenu();
+  if (!m) return;
+  if (e.key == "Escape") return tocClose(), $("wtoc").focus(), e.stopImmediatePropagation();
+  if (e.key == "ArrowDown" || e.key == "ArrowUp") {
+    const bs = [...m.children],
+      k = bs.indexOf(document.activeElement);
+    bs[(k + (e.key == "ArrowDown" ? 1 : -1) + bs.length) % bs.length].focus();
+    e.preventDefault();
+  }
+}, true);
+
 /* writeup */
 let cur = 0,
   opener,
@@ -896,16 +1423,35 @@ function openW(i, _, hd, src) {
   const hard = curHard,
     room = hard ? CONTENT.hard[i - 1] : CONTENT.aoc[i];
   let lg = P.lang;
-  if (!room.md[lg]) lg = room.md.en ? "en" : "he"; // this writeup doesn't exist in the page language yet
+  if (!room.md[lg] && (room.md.en || room.md.he)) lg = room.md.en ? "en" : "he"; // this writeup doesn't exist in the page language yet
   if (!wasOpen) opener = src || document.activeElement;
   const title = (lg == "he" && room.he) || room.title,
     df = room.difficulty || (hard ? "Hard" : "Easy"),
-    ui = { hint: T("wHint"), ans: T("wAns"), vid: T("wVid") };
+    ui = {
+      hint: T("wHint"),
+      ans: T("wAns"),
+      vid: T("wVid"),
+      ext: T("wExt"),
+      dim: T("vdimBtn"),
+      note: T("wNote"),
+      prev: T("prev"),
+      next: T("next"),
+      qRoom: T("qRoom"),
+      qEx: T("qEx"),
+      qExtra: T("qExtra"),
+      qRoomH: T("qRoomH"),
+      qExH: T("qExH"),
+      qExtraH: T("qExtraH"),
+    };
+  vidSet(null);
+  tocClose();
   $("sheet").dir = lg == "he" ? "rtl" : "ltr";
   $("sheet").className = "sheet" + (hard ? " hard" : "");
   $("sheet").innerHTML =
     (hard ? CORNERS : "") +
-    `<div class="sbody"><div class="top"><span class="tl"><button id="wth" aria-label="${T("wTheme")}" title="${T("wTheme")}">${hard ? CANDLE : BULB}</button><button id="wmu" class="${mMute && P.sfxMute ? "muted" : ""}${P.muteW ? " dis" : ""}" aria-label="${T("wMute")}" title="${T("wMute")}">${SPK}</button></span><span class="tr"><a class="tbtn" href="${roomUrl(i, hard)}" target="_blank" rel="noopener">${T("wOpen")}</a><span class="flags">${flagBtns(P.lang, { en: !room.md.en, he: !room.md.he })}</span><button id="cx" aria-label="${T("close")}" title="${T("close")}">✕</button></span></div><h2>${hard ? T("wHard") : T("wRoom")} ${i}: ${esc(title)}</h2>${MD.render(room.md[lg], ui)}</div>`;
+    `<div class="sbody"><div class="top"><span class="tl"><button id="wtoc" aria-label="${T("toc")}" title="${T("toc")}" aria-haspopup="true" aria-expanded="false">${TOC_IC}</button><button id="wth" aria-label="${T("wTheme")}" title="${T("wTheme")}">${hard ? CANDLE : BULB}</button><button id="wmu" class="${mMute && P.sfxMute ? "muted" : ""}${P.muteW ? " dis" : ""}" aria-label="${T("wMute")}" title="${T("wMute")}">${SPK}</button></span><span class="tr"><a class="tbtn" href="${roomUrl(i, hard)}" target="_blank" rel="noopener">${T("wOpen")}</a><span class="flags">${flagBtns(P.lang, room.md.en || room.md.he ? { en: !room.md.en, he: !room.md.he } : {})}</span><button id="cx" aria-label="${T("close")}" title="${T("close")}">✕</button></span></div><h2>${hard ? T("wHard") : T("wRoom")} ${i}: ${esc(title)}</h2>${wuBody(room, lg, ui)}</div>`;
+  wuInit($("sheet"));
+  vdUI();
   $("modal").classList.add("on");
   document.body.classList.add("wopen");
   if (P.muteW) A.music.pause(), plrUI();
@@ -917,6 +1463,12 @@ const esc = (x) => x.replace(/&/g, "&amp;").replace(/</g, "&lt;");
 /* writeup top bar buttons (no inline handlers: the page runs under a strict Content-Security-Policy) */
 $("sheet").addEventListener("click", (e) => {
   const a = e.target.closest && e.target.closest("a.tbtn");
+  if (e.target.closest && e.target.closest("#wtoc")) return void tocToggle();
+  const ti = e.target.closest && e.target.closest("#wtocm [data-ti]");
+  if (ti) return void tocGo(+ti.dataset.ti);
+  const vp = e.target.closest && e.target.closest(".vplay");
+  if (vp) return void ytStart(vp);
+  if (e.target.closest && e.target.closest(".vdt")) return void vdToggle();
   if (a) return void (ltArm("t" + a.href, a) || e.preventDefault()); // first click: ask; second: the link opens as usual
   const b = e.target.closest && e.target.closest("#wth,#wmu,#cx");
   if (!b) return;
@@ -928,6 +1480,8 @@ let closing = false;
 function closeW() {
   const m = $("modal");
   if (!m.classList.contains("on") || closing) return;
+  vidSet(null);
+  lbClose();
   const fin = () => {
     m.classList.remove("on");
     document.body.classList.remove("wopen");
@@ -1393,7 +1947,9 @@ function openFx(el) {
   }, 1400);
 }
 $("modal").addEventListener("click", (e) => {
-  if (e.target.id == "modal") closeW();
+  if (e.target.id != "modal") return;
+  if (vidEl) return vidStop(); // a click outside a playing video only stops the video (and the dimming), the writeup stays open
+  closeW();
 });
 addEventListener("keydown", (e) => {
   if (e.key == "Escape" && $("modal").classList.contains("on")) closeW();
@@ -1572,6 +2128,7 @@ function buildPanels() {
   $("panel").innerHTML = `${PHEAD(T("settings"), `<span class="langhd">${flagBtns(P.lang)}</span><button class="pi" data-a="reset" aria-label="${T("reset")}" title="${T("reset")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg></button>`)}<div class="pb">
 <section><h3>${T("perf")}</h3>${SW("anim", T("anim"), T("animH"))}<div class="sub">${SW("fx", T("fx"), T("fxH"))}${SW("d3", T("d3"), T("d3H"))}</div><p class="note" id="pnote"></p></section>
 <section><h3>${T("cabin")}</h3>${SW("theme", T("lampOn"), T("lampH"))}${SW("fire", T("fire"))}${SW("lights", T("lights"))}${SW("snow", T("snow"))}</section>
+
 </div>`;
   $("mpanel").innerHTML = `${PHEAD(T("musicSound"), `<button class="pi muteall" data-a="muteall" aria-label="${T("wMute")}" title="${T("wMute")}">${SPK}</button>`)}<div class="pb">
 <section><h3>${T("sfx")}</h3>${VOLROW("sfx", T("sfx"))}</section>

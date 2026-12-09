@@ -4,9 +4,11 @@
  *                                   hard:[{…}] (index 0 = hard room 1) }
  *   content/writeups/aoc-NN.md    writeup of easy room NN (two digits: 00 … 24); aoc-NN.he.md = Hebrew version (optional)
  *   content/writeups/hard-NN.md   writeup of hard room NN (01 … 10), same .he.md convention
- * A room's state comes from what exists:  no link and no writeup → locked · link only → "out" (opens TryHackMe) ·
+ * A room's state comes from what exists:  no link and no writeup → locked · link only → "out" (opens the room details, writeup in progress) ·
  * writeup file exists → published (opens the writeup).
  */
+/* cache-busting: the scripts below get the same ?v=… as content.js in index.html — raise it there (css, loader.js, content.js) after changing code */
+const VER = (document.currentScript && document.currentScript.src.split("?")[1]) || "";
 window.CONTENT = { event: "https://tryhackme.com/adventofcyber26", aoc: [], hard: [] };
 (async () => {
   const get = async (url) => {
@@ -51,7 +53,7 @@ window.CONTENT = { event: "https://tryhackme.com/adventofcyber26", aoc: [], hard
   for (const src of ["js/i18n.js", "js/markdown.js", "js/app.js"])
     await new Promise((ok) => {
       const s = document.createElement("script");
-      s.src = src;
+      s.src = VER ? src + "?" + VER : src;
       s.onload = s.onerror = ok;
       document.body.appendChild(s);
     });

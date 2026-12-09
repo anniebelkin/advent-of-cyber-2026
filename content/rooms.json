@@ -1,183 +1,333 @@
-
 {
   "event": "https://tryhackme.com/adventofcyber26",
   "aoc": [
     {
       "title": "Snow Trail",
       "link": "https://tryhackme.com/room/snowtrail",
-      "difficulty": "Medium"
+      "difficulty": "easy",
+      "team": "red",
+      "content": [
+        "website",
+        "vm",
+        "file",
+        "network",
+        "cloud",
+        "agent"
+      ],
+      "tags": [
+        "template",
+        "demo",
+        "all-elements"
+      ],
+      "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
     },
     {
       "title": "Who's Home?",
       "link": "https://tryhackme.com/room/useraccounts-aoc2026-cynuneio91",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "blue",
+      "content": [],
+      "tags": ["User Accounts", "Windows"],
+      "video": "https://www.youtube.com/watch?v=QabsECDD8ZM"
     },
     {
       "title": "Key Under the Mat",
       "link": "https://tryhackme.com/room/passwordsecurity-aoc2026-vo0cxhha12",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": ["website"],
+      "tags": ["Password Security"],
+      "video": "https://www.youtube.com/watch?v=DolkHAeeUi8"
     },
     {
       "title": "Gone Phishing",
       "link": "https://tryhackme.com/room/phishing-aoc2026-o2380uhfet",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": ["website"],
+      "tags": ["Phishing"],
+      "video": "https://www.youtube.com/watch?v=lU3IFi5gLNY"
     },
     {
       "title": "/home Alone",
       "link": "https://tryhackme.com/room/linuxcli-aoc2026-h0bct7wopg",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "blue",
+      "content": ["vm"],
+      "tags": ["Linux", "Linux CLI"],
+      "video": "https://www.youtube.com/watch?v=W3DWvu68_uY"
     },
     {
       "title": "Open House",
       "link": "https://tryhackme.com/room/osint-aoc2026-ux3m6ejgdy",
-      "difficulty": "Medium"
+      "difficulty": "easy",
+      "team": "",
+      "content": ["vm"],
+      "tags": ["OSINT"],
+      "video": "https://www.youtube.com/watch?v=IK4AO9PbaZQ"
     },
     {
       "title": "hLLM Alone",
       "link": "https://tryhackme.com/room/llmfundamentals-aoc2026-2plxn2049t",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "blue",
+      "content": ["agent"],
+      "tags": ["AI", "LLM", "LLM Fundamentals"],
+      "video": "https://www.youtube.com/watch?v=5Cb_782yRRQ"
     },
     {
       "title": "Home (Page) Alone",
       "link": "https://tryhackme.com/room/webbasics-aoc2026-hap1rzb4an",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "blue",
+      "content": ["website"],
+      "tags": ["Web", "Web Fundamentals"],
+      "video": "https://www.youtube.com/watch?v=my-iKO0N9EA"
     },
     {
       "title": "Behind Every Door",
-      "link": "",
-      "difficulty": "Easy"
+      "link": "https://tryhackme.com/room/directorybruteforcing-aoc2026-x8fj2k4rqp",
+      "difficulty": "easy",
+      "team": "red",
+      "content": ["vm"],
+      "tags": ["Web", "Directory Bruteforcing"],
+      "video": "https://www.youtube.com/watch?v=PuCMuRG4oEo"
     },
     {
       "title": "Next Door Neighbour",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Let Myself In",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Say the Magic Words",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Last Cookie Standing",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Neighbourhood Watch",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "The Pickpocket",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Who Turned Out the Lights?",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Footprints in the Snow",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Unwrap the Evidence",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Homemade",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Battle Plan",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Casing the Joint",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Top of the Stairs",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Booby-Trapped Invite",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "IAM Home Alone",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Merry Christmas, Ya Filthy Animal",
       "link": "",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     }
   ],
   "hard": [
     {
       "title": "SQ1: The Unwinnable Game",
       "link": "https://tryhackme.com/room/sq1-the-unwinnable-game-se4d",
-      "difficulty": "Easy"
+      "difficulty": "easy",
+      "team": "red",
+      "content": ["vm"],
+      "tags": ["Boot2Root", "Linux"],
+      "video": ""
     },
     {
       "title": "SQ2: Box Office",
       "link": "https://tryhackme.com/room/sq2-box-office-4npjbgdt",
-      "difficulty": "Medium"
+      "difficulty": "medium",
+      "team": "",
+      "content": ["file"],
+      "tags": ["File Forensics","Linux"],
+      "video": ""
     },
     {
       "title": "SQ3: Doctors Orders",
       "link": "https://tryhackme.com/room/sq3-doctors-orders-4dtbmvsp",
-      "difficulty": "Medium"
+      "difficulty": "medium",
+      "team": "red",
+      "content": ["vm"],
+      "tags": ["Priv Esc", "OSINT", "Linux"],
+      "video": ""
     },
     {
       "title": "Challenge 4",
       "link": "",
-      "difficulty": "Hard"
+      "difficulty": "hard",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Challenge 5",
       "link": "",
-      "difficulty": "Hard"
+      "difficulty": "hard",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Challenge 6",
       "link": "",
-      "difficulty": "Hard"
+      "difficulty": "hard",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Challenge 7",
       "link": "",
-      "difficulty": "Hard"
+      "difficulty": "hard",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Challenge 8",
       "link": "",
-      "difficulty": "Hard"
+      "difficulty": "hard",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Challenge 9",
       "link": "",
-      "difficulty": "Hard"
+      "difficulty": "hard",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     },
     {
       "title": "Challenge 10",
       "link": "",
-      "difficulty": "Hard"
+      "difficulty": "hard",
+      "team": "",
+      "content": [],
+      "tags": [],
+      "video": ""
     }
   ]
 }
