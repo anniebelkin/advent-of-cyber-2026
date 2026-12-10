@@ -194,8 +194,7 @@ const DEF_P = {
   lang: /^he/i.test(navigator.language || "") ? "he" : "en", // page language
   vmute: true, // the cabin is always silent while a writeup video plays
   vdim: true, // dim the page around a playing writeup video
-  wmode: "full", // writeup detail level: speed | quick | full | custom
-  wshow: ["notes", "tldr", "q-room", "q-ex", "q-extra", "hints", "personal"], // what "custom" shows
+  wans: false, // writeup "Answers only" checkbox: only the room questions and their answers
 };
 /* texts: see js/i18n.js */
 const T = (k, ...a) => {
@@ -206,7 +205,7 @@ const T = (k, ...a) => {
   D3 = () => P.d3 && P.anim; // the 3D dreidel needs WebGL *and* animations on
 let panelsBuilt = false;
 const S = CONTENT.aoc.map((r) => r.state);
-let P = { ...DEF_P, wshow: [...DEF_P.wshow] },
+let P = { ...DEF_P },
   $ = (id) => document.getElementById(id),
   vidEl = null; // the writeup video that is playing right now (see "writeup videos")
 /* a room's team (rooms.json "team") colors its ornament; rooms without a team are green (the star stays gold) */
@@ -274,7 +273,7 @@ let track = 0,
 P.tracks = TR.map(() => true);
 /* settings are remembered in this browser (not the theme or the fire: the room always starts dark and lit) */
 const KEY = "cabin.settings.v3",
-  SAVED = ["anim", "snow", "lights", "fx", "d3", "music", "muteW", "sfx", "sfxMute", "lang", "vdim", "wshow"]; // wmode is not saved: every visit starts on Full Walkthrough
+  SAVED = ["anim", "snow", "lights", "fx", "d3", "music", "muteW", "sfx", "sfxMute", "lang", "vdim"]; // wans is not saved: every visit starts with the full writeup
 function saveSettings() {
   try {
     const o = { mVol, mMute, tracks: P.tracks };
@@ -289,9 +288,6 @@ function saveSettings() {
     if (typeof o.mVol == "number") mVol = cl(o.mVol);
     if (typeof o.mMute == "boolean") mMute = o.mMute;
     if (Array.isArray(o.tracks) && o.tracks.length == TR.length && o.tracks.some(Boolean)) P.tracks = o.tracks.map(Boolean);
-    if (!Array.isArray(P.wshow)) P.wshow = [...DEF_P.wshow];
-    P.wshow = P.wshow.filter((k) => DEF_P.wshow.includes(k));
-    if (!["speed", "quick", "full", "custom"].includes(P.wmode)) P.wmode = "full";
   } catch (e) {}
   track = P.tracks.indexOf(true);
   A.music.src = TR[track][1];
@@ -922,7 +918,6 @@ const IC = (inner) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="non
 /* ---------- writeup layout: title + divider, Overview (meta from rooms.json), Video Walkthrough, Writeup (detail filter), Wrap-up ---------- */
 const DIFF = ["info", "easy", "medium", "hard", "insane"],
   KINDS = ["notes", "tldr", "q-room", "q-ex", "q-extra", "hints", "personal"],
-  MODES = { speed: ["q-room"], quick: ["q-room", "q-ex", "hints", "tldr"], full: KINDS },
   SVG = (p, vb = "0 0 24 24") => `<svg viewBox="${vb}" aria-hidden="true">${p}</svg>`,
   CT_IC = {
     website: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M6.5 6.6h.01M9.3 6.6h.01M12 9v11"/>',
@@ -950,20 +945,14 @@ function metaBar(room) {
   return parts.length ? `<div class="meta">${parts.join("")}</div>` : "";
 }
 function wuMenu() {
-  return (
-    `<div class="wmode"><div class="wseg" role="radiogroup" aria-label="${T("wmLabel")}">` +
-    ["speed", "quick", "full", "custom"].map((m) => `<button type="button" role="radio" data-m="${m}">${T("wm_" + m)}</button>`).join("") +
-    `</div><p class="wmh"></p><div class="wcust" hidden>` +
-    KINDS.map((k) => `<label class="wck"><input type="checkbox" data-f="${k}"><i aria-hidden="true"></i><span>${T("wf_" + k)}</span></label>`).join("") +
-    `</div></div><p class="wempty" hidden>${T("wEmpty")}</p>`
-  );
+  return `<div class="wmode"><label class="wck"><input type="checkbox" class="wans"><i aria-hidden="true"></i><span>${T("wAns1")}</span></label><p class="wmh">${T("wAns1H")}</p></div><p class="wempty" hidden>${T("wEmpty")}</p>`;
 }
 const SEC = (key, title, body, open) =>
   `<details class="sec l1 msec m-${key}"${open ? " open" : ""}><summary><h3 class="h1">${title}</h3></summary><div class="sc">${body}</div></details>`;
 /* the Overview is short and always shown: no heading, no folding */
 const OVERVIEW = (body) => `<div class="msec m-overview">${body}</div>`;
 /* the room's walkthrough video (rooms.json "video") closes the Overview */
-const ovVideo = (room) => (room.video ? `<div class="ovid">${MD.video(room.video, T("sVideo"), T("wExt"), T("vdimBtn"))}</div>` : "");
+const ovVideo = (room) => (room.video ? `<div class="ovid">${MD.video(room.video, T("sVideo"), T("vdimBtn"), T("vRestart"))}</div>` : "");
 /* the writeup body for room (lg = language of the markdown) */
 function wuBody(room, lg, ui) {
   if (!room.md[lg]) {
@@ -1045,15 +1034,9 @@ function hintNext(b) {
   } else hintLabel(b);
 }
 
-/* ---------- writeup filter: Speedrun / Quick Guide / Full Walkthrough / Custom ---------- */
-const wuOn = () => new Set(P.wmode == "custom" ? P.wshow : MODES[P.wmode] || KINDS);
-function wuMenuSync(w) {
-  const on = wuOn();
-  w.querySelectorAll(".wseg [data-m]").forEach((b) => b.setAttribute("aria-checked", b.dataset.m == P.wmode));
-  w.querySelector(".wcust").hidden = P.wmode != "custom";
-  w.querySelector(".wmh").textContent = T("wmH_" + P.wmode);
-  w.querySelectorAll(".wcust [data-f]").forEach((i) => (i.checked = on.has(i.dataset.f)));
-}
+/* ---------- writeup filter: everything, or (with "Answers only" checked) just the room questions and their answers ---------- */
+const wuOn = () => new Set(P.wans ? ["q-room"] : KINDS);
+const wuMenuSync = (w) => (w.querySelector(".wans").checked = P.wans);
 function wuFilter(sheet) {
   const w = sheet.querySelector(".msec.m-writeup");
   if (!w || !w.querySelector(".wmode")) return; // no writeup yet: nothing to filter
@@ -1078,12 +1061,6 @@ function wuFilter(sheet) {
   [...w.querySelectorAll(".sc details.sec")].reverse().forEach((d) => d.classList.toggle("fh", !seen(d)));
   w.querySelector(".wempty").hidden = seen(w);
   w.querySelectorAll(".stack:not(.hints)").forEach((st) => stShow(st, st._i || 0, true));
-}
-function setWMode(m) {
-  if (m == "custom" && P.wmode != "custom") P.wshow = [...wuOn()]; // Custom starts from what was showing
-  P.wmode = m;
-  saveSettings();
-  wuFilter($("sheet"));
 }
 
 /* ---------- smart tables: too wide → shrunk to fit with "click to expand"; expanded → full size, scrollable ---------- */
@@ -1155,7 +1132,6 @@ function wuInit(sheet) {
     let b;
     if ((b = t.closest(".cnav .sp, .cnav .sn"))) return stGo(b.closest(".stack"), b.classList.contains("sn") ? 1 : -1);
     if ((b = t.closest(".hbtn"))) return hintNext(b);
-    if ((b = t.closest(".wseg [data-m]"))) return setWMode(b.dataset.m);
     if ((b = t.closest(".tw .tcl"))) {
       const tw = b.closest(".tw");
       tw.classList.remove("open");
@@ -1172,10 +1148,8 @@ function wuInit(sheet) {
     if ((b = t.closest("img.wimg.zoom"))) return lbOpen(b);
   });
   sh.addEventListener("change", (e) => {
-    const f = e.target.dataset && e.target.dataset.f;
-    if (!f) return;
-    P.wshow = [...sh.querySelectorAll(".wcust [data-f]")].filter((i) => i.checked).map((i) => i.dataset.f);
-    saveSettings();
+    if (!e.target.classList || !e.target.classList.contains("wans")) return;
+    P.wans = e.target.checked;
     wuFilter(sh);
   });
   sh.addEventListener("keydown", (e) => {
@@ -1216,6 +1190,34 @@ function wuInit(sheet) {
   });
 })();
 
+/* ---------- where each writeup video was stopped (remembered in this browser), so pressing play again carries on from there ---------- */
+const VPK = "cabin.vpos.v1";
+let VPOS = {},
+  vpT;
+try {
+  VPOS = JSON.parse(localStorage.getItem(VPK) || "{}") || {};
+} catch (e) {}
+/* the key of a player: "yt:<id>" for YouTube, the file for <video> */
+const vKey = (f) => (f.tagName == "VIDEO" ? "f:" + f.getAttribute("src") : f.closest(".vyt") ? "yt:" + f.closest(".vyt").dataset.yt : "");
+function vpSet(f, t, ended) {
+  const k = vKey(f);
+  if (!k) return;
+  if (ended) delete VPOS[k];
+  else if (t > 1) VPOS[k] = Math.floor(t); // the 0 a player reports while it loads doesn't wipe the spot
+  vpSave();
+}
+function vpSave() {
+  clearTimeout(vpT);
+  vpT = setTimeout(() => {
+    try {
+      localStorage.setItem(VPK, JSON.stringify(VPOS));
+    } catch (e) {}
+  }, 600);
+}
+$("sheet").addEventListener("timeupdate", (e) => e.target.tagName == "VIDEO" && vpSet(e.target, e.target.currentTime), true);
+$("sheet").addEventListener("ended", (e) => e.target.tagName == "VIDEO" && vpSet(e.target, 0, true), true);
+$("sheet").addEventListener("loadedmetadata", (e) => e.target.tagName == "VIDEO" && VPOS[vKey(e.target)] && (e.target.currentTime = VPOS[vKey(e.target)]), true);
+
 /* ---------- writeup videos: while one plays the cabin keeps quiet and (with the "dim while playing" switch under it) the page around it dims ---------- */
 let vdRaf = 0;
 function vidSet(el) {
@@ -1240,13 +1242,27 @@ function vdLock() {
   }
   if (vdLocked) return;
   vdLocked = true;
+  vdCenter(sb, NOANIM());
+  vdT = setTimeout(() => vdLocked && sb.classList.add("vlock"), NOANIM() ? 0 : 700); // after the glide, scrolling is switched off
+}
+function vdCenter(sb, instant) {
   const r = vidEl.getBoundingClientRect(),
     sr = sb.getBoundingClientRect(),
     bar = sb.querySelector(".top").offsetHeight,
     mid = sr.top + bar + (sr.height - bar) / 2;
-  sb.scrollTo({ top: sb.scrollTop + (r.top + r.height / 2 - mid), behavior: NOANIM() ? "auto" : "smooth" });
-  vdT = setTimeout(() => vdLocked && sb.classList.add("vlock"), NOANIM() ? 0 : 700); // after the glide, scrolling is switched off
+  sb.scrollTo({ top: sb.scrollTop + (r.top + r.height / 2 - mid), behavior: instant ? "auto" : "smooth" });
 }
+/* the window changed size (or the reader came back to this tab) while the page is dimmed: the layout moved, so the video is put back in the middle */
+let vdRz;
+function vdRecenter() {
+  clearTimeout(vdRz);
+  vdRz = setTimeout(() => {
+    const sb = $("sheet").querySelector(".sbody");
+    if (vdLocked && vidEl && vidEl.isConnected && sb) vdCenter(sb, true);
+  }, 200);
+}
+addEventListener("resize", vdRecenter);
+document.addEventListener("visibilitychange", () => !document.hidden && vdRecenter());
 /* until then, the reader's own wheel / touch / keys don't scroll it */
 const vdBlock = (e) => {
   if (!vdLocked) return;
@@ -1258,7 +1274,10 @@ const vdBlock = (e) => {
 addEventListener("keydown", vdBlock);
 /* the "dim while playing" switches under the videos: one remembered setting for all of them */
 function vdUI() {
-  $("sheet").querySelectorAll(".vdt").forEach((b) => b.setAttribute("aria-pressed", P.vdim));
+  $("sheet").querySelectorAll(".vdm").forEach((b) => b.setAttribute("aria-pressed", P.vdim));
+  const x = $("vdim").querySelector(".vdx");
+  x.title = T("vStop");
+  x.setAttribute("aria-label", T("vStop"));
   if (!P.vdim) $("vdim").classList.remove("on");
   vdLock();
 }
@@ -1282,9 +1301,11 @@ function vdLoop() {
     bar = box.nextElementSibling && box.nextElementSibling.classList.contains("vbar") ? box.nextElementSibling.getBoundingClientRect() : null,
     b = bar ? Math.max(r.bottom, bar.bottom + 6) : r.bottom;
   d.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${b - r.top}px`;
+  d.classList.toggle("xin", r.top < 56); // no room above the video for the ✕: it goes inside its corner
   d.classList.toggle("on", P.vdim);
   vdRaf = requestAnimationFrame(vdLoop);
 }
+$("vdim").querySelector(".vdx").addEventListener("click", () => vidStop()); // the ✕ over a dimmed video: stop it, lift the dimming
 const YT_O = "https://www.youtube.com";
 /* pause the playing video (players are asked by message) and give the page back */
 function vidStop() {
@@ -1308,6 +1329,8 @@ addEventListener("message", (e) => {
   }
   if (!d) return;
   if (d.event == "ready" && /vimeo/.test(e.origin)) return vimeoListen(f);
+  if (d.event == "infoDelivery" && d.info && typeof d.info.currentTime == "number") vpSet(f, d.info.currentTime); // YouTube reports where it is while playing
+  if (d.event == "onStateChange" && d.info === 0) vpSet(f, 0, true); // watched to the end: next time from the start
   let st = null; // 1 playing · 0 stopped
   if (d.event == "onStateChange") st = d.info;
   else if (d.event == "infoDelivery" && d.info && d.info.playerState != null) st = d.info.playerState;
@@ -1349,13 +1372,34 @@ $("sheet").addEventListener(
 function ytStart(b) {
   const id = b.closest(".vyt").dataset.yt,
     f = document.createElement("iframe");
-  f.src = `${YT_O}/embed/${encodeURIComponent(id)}?autoplay=1&enablejsapi=1&rel=0&playsinline=1&origin=${encodeURIComponent(location.origin)}`;
+  const at = VPOS["yt:" + id] || 0, // carry on where it was stopped
+    he = P.lang == "he" ? "&hl=he&cc_lang_pref=he&cc_load_policy=1" : ""; // in Hebrew: Hebrew player and captions (when the video has a Hebrew or auto-generated track)
+  f.src = `${YT_O}/embed/${encodeURIComponent(id)}?autoplay=1&enablejsapi=1&rel=0&playsinline=1${at ? "&start=" + at : ""}${he}&origin=${encodeURIComponent(location.origin)}`;
   f.title = b.getAttribute("aria-label").replace(/^▶\s*/, "");
   f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
   f.allowFullscreen = true;
   f.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube won't play without knowing the embedding site
   b.replaceWith(f);
   vidSet(f);
+}
+
+/* "from the start" under a video: forget the saved spot and play it from 0:00 */
+function vidRestart(b) {
+  const box = b.closest(".vbar").previousElementSibling,
+    f = box && box.querySelector("iframe, video"),
+    tp = box && box.querySelector(".vplay");
+  if (!box) return;
+  if (box.classList.contains("vyt")) delete VPOS["yt:" + box.dataset.yt];
+  if (f && f.tagName == "VIDEO") delete VPOS["f:" + f.getAttribute("src")];
+  vpSave();
+  if (tp) return ytStart(tp); // not loaded yet: load it, now from the start
+  if (!f) return;
+  f._quiet = 0;
+  if (f.tagName == "VIDEO") return (f.currentTime = 0), tryPlay(f);
+  const yt = (func, args) => f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args, id: 1, channel: "widget" }), YT_O),
+    vm = (method, value) => f.contentWindow.postMessage(JSON.stringify({ method, value }), "https://player.vimeo.com");
+  if (f.src.startsWith(YT_O)) yt("seekTo", [0, true]), yt("playVideo", []);
+  else if (/player\.vimeo\.com/.test(f.src)) vm("setCurrentTime", 0), vm("play");
 }
 
 /* ---------- jump between sections: the ☰ button in the writeup bar lists the main sections and the writeup's parts ---------- */
@@ -1431,8 +1475,8 @@ function openW(i, _, hd, src) {
       hint: T("wHint"),
       ans: T("wAns"),
       vid: T("wVid"),
-      ext: T("wExt"),
       dim: T("vdimBtn"),
+      restart: T("vRestart"),
       note: T("wNote"),
       prev: T("prev"),
       next: T("next"),
@@ -1468,7 +1512,9 @@ $("sheet").addEventListener("click", (e) => {
   if (ti) return void tocGo(+ti.dataset.ti);
   const vp = e.target.closest && e.target.closest(".vplay");
   if (vp) return void ytStart(vp);
-  if (e.target.closest && e.target.closest(".vdt")) return void vdToggle();
+  const rs = e.target.closest && e.target.closest(".vrs");
+  if (rs) return void vidRestart(rs);
+  if (e.target.closest && e.target.closest(".vdm")) return void vdToggle();
   if (a) return void (ltArm("t" + a.href, a) || e.preventDefault()); // first click: ask; second: the link opens as usual
   const b = e.target.closest && e.target.closest("#wth,#wmu,#cx");
   if (!b) return;
@@ -1952,7 +1998,9 @@ $("modal").addEventListener("click", (e) => {
   closeW();
 });
 addEventListener("keydown", (e) => {
-  if (e.key == "Escape" && $("modal").classList.contains("on")) closeW();
+  if (e.key != "Escape" || !$("modal").classList.contains("on")) return;
+  if (vidEl) return vidStop(); // like a click outside: Escape first only stops the playing video (and the dimming)
+  closeW();
 });
 
 /* 3D dreidel */
@@ -3052,6 +3100,9 @@ Promise.resolve(sidesP).then(() => window.cabinReady && window.cabinReady());
     return tn;
   }
   document.addEventListener("cabin-shown", () => setTimeout(tinyCheck, 0), { once: true });
+  /* coming back to this tab, browsers can report a size change (toolbars, a window resized meanwhile): that is no reason to cover the cabin */
+  let back = 0;
+  document.addEventListener("visibilitychange", () => (back = document.hidden ? Infinity : Date.now() + 1500));
   addEventListener(
     "resize",
     () => {
@@ -3060,6 +3111,7 @@ Promise.resolve(sidesP).then(() => window.cabinReady && window.cabinReady());
       if (innerWidth == w0 && innerHeight == h0) return;
       w0 = innerWidth;
       h0 = innerHeight;
+      if (Date.now() < back) return; // hidden, or just shown again
       if (ld.classList.contains("out")) {
         ld.style.transition = "none";
         ld.classList.remove("out");

@@ -39,22 +39,24 @@ const MD = (() => {
   }
 
   /* videos report play / pause to the page (js/app.js silences the cabin and dims around them) */
-  /* YouTube starts as its thumbnail + a play button; clicking it loads the player and starts it (js/app.js). Under every
-     online video there is a link to watch it on the site itself, in case the owner doesn't allow embedding. */
+  /* YouTube starts as its thumbnail + a play button; clicking it loads the player and starts it (js/app.js) */
   const PLAY = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M26 20l20 12-20 12z"/></svg>';
   const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>';
-  /* under a video: the "dim while playing" switch (js/app.js keeps it in step with ⚙ Settings) and a link to the video's own site */
-  function video(url, label, ext, dim) {
+  const RESTART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-5.7 2.3L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>';
+  /* under a video: "from the start" and the "dim while playing" switch (js/app.js keeps it in step with ⚙ Settings) */
+  function video(url, label, dim, restart) {
     url = (url || "").trim();
     let m;
-    const bar = (href, site) =>
-      `<div class="vbar">${dim ? `<button type="button" class="vdt" aria-pressed="true">${MOON}<span>${esc(dim)}</span></button>` : ""}${
-        href && ext ? `<a class="vext" href="${href}" target="_blank" rel="noopener noreferrer">${esc(ext.replace("%s", site))}</a>` : ""
-      }</div>`;
+    const bar = () =>
+      dim || restart
+        ? `<div class="vbar">${restart ? `<button type="button" class="vdt vrs">${RESTART}<span>${esc(restart)}</span></button>` : ""}${
+            dim ? `<button type="button" class="vdt vdm" aria-pressed="true">${MOON}<span>${esc(dim)}</span></button>` : ""
+          }</div>`
+        : "";
     if ((m = url.match(/(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?v=|embed\/|shorts\/|live\/))([\w-]{6,})/)))
-      return `<div class="vid vyt" data-yt="${m[1]}"><button type="button" class="vplay" aria-label="▶ ${esc(label)}"><img src="https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg" alt="" loading="lazy">${PLAY}</button></div>${bar("https://www.youtube.com/watch?v=" + m[1], "YouTube")}`;
+      return `<div class="vid vyt" data-yt="${m[1]}"><button type="button" class="vplay" aria-label="▶ ${esc(label)}"><img src="https://i.ytimg.com/vi/${m[1]}/hqdefault.jpg" alt="" loading="lazy">${PLAY}</button></div>${bar()}`;
     if ((m = url.match(/vimeo\.com\/(?:video\/)?(\d+)/)))
-      return `<div class="vid"><iframe src="https://player.vimeo.com/video/${m[1]}?api=1" title="${esc(label)}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>${bar("https://vimeo.com/" + m[1], "Vimeo")}`;
+      return `<div class="vid"><iframe src="https://player.vimeo.com/video/${m[1]}?api=1" title="${esc(label)}" loading="lazy" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe></div>${bar()}`;
     if (/\.(mp4|webm)(\?.*)?$/i.test(url)) return `<div class="vid"><video src="${safe(url)}" controls preload="metadata"></video></div>${bar()}`;
     return `<div class="vid"><div class="vph"><i>▶</i><br>${esc(label)}</div></div>`;
   }
@@ -198,7 +200,7 @@ const MD = (() => {
           out.push(`<aside class="pnote"${K("personal")}><div class="pnl">✎ ${esc(args || ctx.ui.note)}</div>${blocks(body, { ...inner, kinds: false })}</aside>`);
         else out.push(`<div class="blk">${blocks(body, inner)}</div>`); // unknown container: just its content
       } else if ((m = l.match(/^@video\s*(.*)$/i))) {
-        out.push(`<div class="vwrap"${K("notes")}>${video(m[1], ctx.ui.vid, ctx.ui.ext, ctx.ui.dim)}</div>`);
+        out.push(`<div class="vwrap"${K("notes")}>${video(m[1], ctx.ui.vid, ctx.ui.dim, ctx.ui.restart)}</div>`);
         i++;
       } else if ((m = l.match(/^(#{1,3})\s+(.*)$/))) {
         const lv = m[1].length;

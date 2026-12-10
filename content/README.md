@@ -55,7 +55,7 @@ Summary, loose notes, follow-up rooms…
 * Write the three `#` headings **in English in both languages** — the site shows them translated (Hebrew: סקירה / מדריך / סיכום). `Walkthrough` also works for Writeup, `Summary` for Wrap-up. Any other `#` heading becomes an extra section.
 * The title, the dividers, the meta chips and the walkthrough video (from `rooms.json`) are added **automatically** — don't write them.
 * The Overview is shown right under the title, without a heading (you still write `# Overview` in the markdown). The other sections start open and fold with their heading; the ☰ button in the writeup bar jumps to any section or `##` part. `##` / `###` headings fold their own part.
-* The Writeup section gets a menu (every visit starts on Full Walkthrough): **Speedrun** (room questions only) · **Quick Guide** (room + exercise questions, hints, TL;DRs) · **Full Walkthrough** (everything) · **Custom** (checkboxes). So mark things correctly — the menu hides by type.
+* The Writeup section gets an **Answers only** checkbox (every visit starts unchecked = everything): checked, only room questions and their answers stay. So mark room questions correctly — the checkbox hides by type.
 * `<!-- comments -->` are never shown; use them for notes to yourself.
 
 ## 4. Elements

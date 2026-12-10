@@ -2854,13 +2854,8 @@ html[data-lang="he"] #ltip { font-family: Heebo, system-ui, sans-serif; directio
 
 /* Writeup: Speedrun / Quick Guide / Full Walkthrough / Custom */
 .sheet .wmode { margin: 0.3rem 0 1.1rem; padding: 0.65rem; border: 1px solid var(--line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); }
-.sheet .wseg { display: flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(0, 0, 0, 0.28); }
-.sheet .wseg button { flex: 1 1 auto; border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 0.88em; font-weight: 600; padding: 0.45em 0.8em; border-radius: 8px; cursor: pointer; opacity: 0.75; transition: background 0.2s, opacity 0.2s; }
-.sheet .wseg button:hover { opacity: 1; background: rgba(255, 255, 255, 0.07); }
-.sheet .wseg button[aria-checked="true"] { background: var(--acc); color: #2a1a05; opacity: 1; box-shadow: 0 1px 6px rgba(0, 0, 0, 0.3); }
 .sheet .wmh { margin: 0.5rem 0.2rem 0; font-size: 0.85em; opacity: 0.8; }
-.sheet .wcust { display: flex; flex-wrap: wrap; gap: 0.45rem 1rem; margin: 0.5rem 0.2rem 0; }
-.sheet .wck { display: inline-flex; align-items: center; gap: 0.45em; cursor: pointer; font-size: 0.9em; position: relative; }
+.sheet .wck { display: inline-flex; align-items: center; gap: 0.45em; cursor: pointer; font-size: 0.95em; font-weight: 600; position: relative; }
 .sheet .wck input { position: absolute; opacity: 0; pointer-events: none; }
 .sheet .wck i { width: 1.05em; height: 1.05em; flex: none; border-radius: 4px; border: 1.5px solid var(--acc); display: grid; place-items: center; }
 .sheet .wck input:checked + i { background: var(--acc); }
@@ -2868,8 +2863,6 @@ html[data-lang="he"] #ltip { font-family: Heebo, system-ui, sans-serif; directio
 .sheet .wck input:focus-visible + i { outline: 2px solid #ffd36b; outline-offset: 2px; }
 .sheet .wempty { opacity: 0.7; font-style: italic; text-align: center; }
 .sheet .wwip { opacity: 0.75; font-style: italic; margin: 0.4em 0; }
-[data-theme="light"] .sheet .wseg { background: rgba(0, 0, 0, 0.07); }
-[data-theme="light"] .sheet .wseg button[aria-checked="true"] { color: #fff; }
 [data-theme="light"] .sheet .wck input:checked + i::after { border-color: #fff; }
 
 /* questions: room (gold) · exercise (blue) · extra (purple) */
@@ -2953,22 +2946,25 @@ html[data-lang="he"] #ltip { font-family: Heebo, system-ui, sans-serif; directio
 /* a playing writeup video: everything around it dims */
 #vdim { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 58; pointer-events: none; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(3, 4, 10, 0.82); opacity: 0; transition: opacity 0.45s; }
 #vdim.on { opacity: 1; }
+#vdim .vdx { position: absolute; bottom: calc(100% + 8px); right: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 225, 170, 0.5); background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 18px; cursor: pointer; pointer-events: auto; }
+#vdim.xin .vdx { bottom: auto; top: 8px; right: 8px; }
+#vdim:not(.on) .vdx { visibility: hidden; pointer-events: none; }
+#vdim .vdx:hover { background: rgba(0, 0, 0, 0.75); }
+#vdim .vdx:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
 .sheet .vph { text-align: center; }
 
 /* ---------- overview video, YouTube thumbnail, jump-to-section menu ---------- */
 .sheet .ovid { margin-top: 1.2rem; }
 .sheet .ovid .vid { margin-bottom: 0.4rem; }
 .sheet .vbar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5rem 1.2rem; margin: 0 0 1rem; font-size: 0.85em; }
-.sheet .vext { color: #d9b85c; text-decoration: none; }
-.sheet .vext:hover { text-decoration: underline; }
 .sheet .vdt { all: unset; box-sizing: border-box; display: inline-flex; align-items: center; gap: 0.4em; padding: 0.25em 0.8em; border-radius: 99px; cursor: pointer;
   border: 1px solid rgba(217, 184, 92, 0.45); color: inherit; opacity: 0.7; transition: opacity 0.2s, background-color 0.2s; }
 .sheet .vdt svg { width: 1.05em; height: 1.05em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .sheet .vdt[aria-pressed="true"] { opacity: 1; background: rgba(217, 184, 92, 0.16); color: #ffd98a; }
 .sheet .vdt[aria-pressed="true"] svg { fill: currentColor; }
+.sheet .vrs svg { stroke-linecap: round; stroke-linejoin: round; }
 .sheet .vdt:hover { opacity: 1; }
 .sheet .vdt:focus-visible { outline: 2px solid #ffd98a; outline-offset: 2px; }
-[data-theme="light"] .sheet .vext { color: #8a4a10; }
 [data-theme="light"] .sheet .vdt { border-color: rgba(176, 69, 31, 0.45); }
 [data-theme="light"] .sheet .vdt[aria-pressed="true"] { background: rgba(176, 69, 31, 0.1); color: #8a4a10; }
 [data-theme="light"] .sheet .vdt:focus-visible { outline-color: #b0451f; }
