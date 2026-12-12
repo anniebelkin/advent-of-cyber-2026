@@ -825,3 +825,21 @@ body.noanim .arw { stroke-dashoffset: 0; }
 /* the window, the fog writing, the fireplace and the cat: a soft white ring when reached with the keyboard (as the ornaments and candles) */
 :is(#win, #wq, #fp, #cat) { border-radius: 14px; }
 :is(#win, #wq, #fp, #cat):focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -3px; box-shadow: 0 0 18px 2px rgba(255, 255, 255, 0.35); }
+
+/* ---------- the window, the fireplace and the cat light up softly under the pointer (or the first tap on a phone),
+   like the "?" hints: a glow, not a box, so they read as things to touch without leaving the painting ---------- */
+:is(#win, #fp, #cat)::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(255, 226, 170, 0.22), rgba(255, 200, 120, 0.08) 62%, transparent);
+}
+#win::before { background: radial-gradient(closest-side, rgba(225, 238, 255, 0.22), rgba(200, 222, 255, 0.08) 62%, transparent); } /* cold light through the glass */
+:is(#win, #fp, #cat):is(:hover, .th, :focus-visible)::before, body:has(#wq:hover) #win::before { opacity: 1; }
+/* phones: the "?" glows peek out for a moment, without their labels */
+body.peek #hints .hh, body.peek #lh { opacity: 0 !important; }

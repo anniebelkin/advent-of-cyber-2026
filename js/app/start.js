@@ -23,3 +23,23 @@ applyLang();
 window.fitReady = 1;
 fitAll();
 Promise.resolve(sidesP).then(() => window.cabinReady && window.cabinReady());
+/* phones and narrow screens have no "?" button: once per visit the things you can tap glow for a moment, at the start
+   and once more after the first swipe (the window and the tree are off screen at first) */
+if (SMALL()) {
+  let peeks = 0,
+    st;
+  const peek = () => {
+    if (peeks++ >= 2 || document.body.classList.contains("wopen")) return;
+    document.body.classList.add("hints", "peek");
+    setTimeout(() => document.body.classList.remove("hints", "peek"), 3500);
+  };
+  try {
+    peeks = sessionStorage.getItem("cabin.peek") ? 2 : 0;
+    sessionStorage.setItem("cabin.peek", "1");
+  } catch (e) {}
+  setTimeout(peek, 2600);
+  $("view").addEventListener("scroll", () => {
+    clearTimeout(st);
+    if (peeks == 1) st = setTimeout(peek, 350);
+  }, { passive: true });
+}
