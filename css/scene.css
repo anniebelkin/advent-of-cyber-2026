@@ -604,7 +604,7 @@ body:has(#lamp.hint) #langlow {
     0 1px 6px #000,
     0 0 14px rgba(255, 190, 90, 0.55);
   opacity: 0;
-  transition: opacity 0.4s;
+  transition: opacity 0.25s;
   transform: translate(-50%, -50%);
   text-align: center;
 }
@@ -613,7 +613,7 @@ body:has(#lamp.hint) #langlow {
   border-radius: 50%;
   transform: translate(-50%, -50%);
   opacity: 0;
-  transition: opacity 0.4s;
+  transition: opacity 0.25s;
   background: radial-gradient(closest-side, rgba(255, 226, 170, 0.22), rgba(255, 200, 120, 0.09) 62%, transparent);
   mix-blend-mode: screen;
 }
@@ -650,7 +650,7 @@ body.hints #lh {
   color: #ffe3ae;
   text-shadow: 0 1px 6px #000;
   opacity: 0;
-  transition: opacity 0.6s;
+  transition: opacity 0.3s;
   pointer-events: none;
   z-index: 5;
 }

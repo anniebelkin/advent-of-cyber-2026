@@ -123,7 +123,7 @@
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 0.5s,
+    opacity 0.25s,
     background 0.2s,
     box-shadow 0.2s;
 }
@@ -170,7 +170,7 @@
   z-index: 19;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.5s;
+  transition: opacity 0.3s;
 }
 .sfade.on {
   opacity: 1;
@@ -217,8 +217,8 @@ body.canscroll #sbar {
   pointer-events: none;
   opacity: 0;
   transition:
-    opacity 0.6s,
-    transform 0.6s;
+    opacity 0.3s,
+    transform 0.3s;
   white-space: nowrap;
   background: rgba(12, 8, 6, 0.66);
   -webkit-backdrop-filter: blur(6px);
@@ -272,7 +272,7 @@ body.canscroll #sbar {
   border-color: rgba(255, 214, 150, 0.8);
 }
 #pbtn svg {
-  transition: transform 0.5s;
+  transition: transform 0.3s;
 }
 #pbtn:hover svg,
 #pbtn[aria-expanded="true"] svg {

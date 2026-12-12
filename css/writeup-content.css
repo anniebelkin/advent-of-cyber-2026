@@ -190,7 +190,7 @@
 #lbox .lbx:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
 
 /* a playing writeup video: everything around it dims */
-#vdim { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 58; pointer-events: none; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(3, 4, 10, 0.94); opacity: 0; transition: opacity 0.45s; }
+#vdim { position: fixed; left: 0; top: 0; width: 0; height: 0; z-index: 58; pointer-events: none; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(3, 4, 10, 0.94); opacity: 0; transition: opacity 0.3s; }
 #vdim.on { opacity: 1; }
 #vdim .vdx { position: absolute; bottom: calc(100% + 8px); right: 0; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 225, 170, 0.5); background: rgba(0, 0, 0, 0.55); color: #fff; font-size: 18px; cursor: pointer; pointer-events: auto; }
 #vdim.xin .vdx { bottom: auto; top: 8px; right: 8px; }
@@ -220,7 +220,7 @@
 [data-theme="light"] .sheet details.sec > summary:hover::before { background-color: rgba(176, 69, 31, 0.16); }
 .vyt { overflow: hidden; background: #000; }
 .vyt .vplay { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; border-radius: inherit; background: #000; cursor: pointer; display: grid; place-items: center; }
-.vyt .vplay img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; opacity: 0.88; transition: opacity 0.3s, transform 0.5s; }
+.vyt .vplay img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; opacity: 0.88; transition: opacity 0.3s, transform 0.3s; }
 .vyt .vplay svg { position: relative; width: 72px; height: 72px; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.6)); transition: transform 0.25s; }
 .vyt .vplay svg circle { fill: rgba(10, 12, 24, 0.72); stroke: #d9b85c; stroke-width: 2; }
 .vyt .vplay svg path { fill: #ffd98a; }
