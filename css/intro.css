@@ -357,8 +357,10 @@ html[data-lang="he"] :is(#intro p, .aocbtn, .legend, #lh, #toast, #shint, #ld, .
 html[data-lang="he"] :is(#intro p, .legend h5, #toast, .hh) {
   direction: rtl;
 }
+/* light room: the box is a deeper, even brown (the lamp's glow behind it used to wash the text out: 4:1), so its cream text
+   reads at 7:1 or more, like in the dark room, and the picture still shows through */
 [data-theme="light"] #intro {
-  background: rgba(96, 64, 32, 0.46);
+  background: rgba(66, 42, 20, 0.66);
   border-color: rgba(255, 228, 175, 0.5);
   box-shadow:
     0 0.5cqw 2.2cqw rgba(0, 0, 0, 0.3),
