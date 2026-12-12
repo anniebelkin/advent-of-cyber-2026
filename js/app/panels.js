@@ -157,6 +157,7 @@ document.addEventListener("pointerdown", (e) => {
   H_.forEach(([sel, an, tx, gw, gh], i) => {
     const g = document.createElement("div");
     g.className = "hg";
+    g.dataset.s = sel;
     const l = document.createElement("div");
     l.className = "hh";
     l.dataset.k = tx;
@@ -165,9 +166,14 @@ document.addEventListener("pointerdown", (e) => {
   const tr = document.createElement("div");
   tr.className = "hh";
   tr.dataset.k = "h4";
-  tr.style.cssText = "left:80%;top:21%;transform:translate(-100%,-50%)";
+  tr.style.cssText = "left:76.2%;top:83.2%;transform:translate(-100%,-50%)"; // just left of ornament 0, pointing at it
   hs.append(tr);
-  window.refreshHints = () => hs.querySelectorAll(".hh").forEach((e) => (e.textContent = e.dataset.k == "h3" ? (P.lang == "he" ? "▲ " + T("h3") : T("h3") + " ▲") : T(e.dataset.k)));
+  const ARW = { h3: "▲", h4: "▶" }; // the arrow comes after the words, so in Hebrew it is written first
+  window.refreshHints = () =>
+    hs.querySelectorAll(".hh").forEach((e) => {
+      const a = ARW[e.dataset.k];
+      e.textContent = !a ? T(e.dataset.k) : P.lang == "he" ? a + " " + T(e.dataset.k) : T(e.dataset.k) + " " + a;
+    });
   function place() {
     const st = $("stage"),
       sr = st.getBoundingClientRect();

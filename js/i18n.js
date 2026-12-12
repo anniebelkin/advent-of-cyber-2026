@@ -101,7 +101,7 @@ window.I18N = {
     h1: "click a lit candle · or the dreidel",
     h2: "hover to purr · click to say hello",
     h3: "click to put out / light the fire",
-    h4: "click a glowing ornament ▶",
+    h4: "click a glowing ornament",
     // writeup window
     wHint: "Hint",
     wAns: "Answer",
@@ -222,7 +222,7 @@ window.I18N = {
     h1: "לחצו על נר דולק · או על הסביבון",
     h2: "העבירו עכבר לגרגור · לחצו להגיד שלום",
     h3: "לחצו לכבות / להדליק את האש",
-    h4: "לחצו על קישוט זוהר ▶",
+    h4: "לחצו על קישוט זוהר",
     wHint: "רמז",
     wAns: "תשובה",
     wVid: "סרטון הסבר",

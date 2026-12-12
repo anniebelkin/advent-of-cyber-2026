@@ -208,16 +208,26 @@ function fireToggle() {
   toast(T(P.fire ? "fireOn" : "fireOff"));
 }
 $("fp").addEventListener("click", fireToggle);
-/* the text box can cover the fireplace: a click (or hover) on the box that lands inside the fireplace still toggles it */
+/* the text box covers the middle of the fireplace: a click on the box still toggles the fire, but only over the fire itself
+   (the firebox, as fractions of the stage), so clicks on the box's text elsewhere stay plain clicks; hovering there lights
+   the fireplace's outline like hovering the fireplace does */
 (function () {
   const box = $("intro"),
+    FIREBOX = [0.525, 0.605, 0.145, 0.173], // left, top, width, height
     over = (e) => {
       if (e.target.closest("a,button,[role=button],.lgi")) return false; // links, buttons and the legend's ornaments/candles are their own thing
-      const r = $("fp").getBoundingClientRect();
-      return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      const s = $("stage").getBoundingClientRect(),
+        x = (e.clientX - s.left) / s.width - FIREBOX[0],
+        y = (e.clientY - s.top) / s.height - FIREBOX[1];
+      return x >= 0 && x <= FIREBOX[2] && y >= 0 && y <= FIREBOX[3];
     };
   box.addEventListener("click", (e) => over(e) && fireToggle());
-  box.addEventListener("mousemove", (e) => (box.style.cursor = over(e) ? "pointer" : ""));
+  box.addEventListener("mousemove", (e) => {
+    const on = over(e);
+    box.style.cursor = on ? "pointer" : "";
+    box.classList.toggle("fphov", on);
+  });
+  box.addEventListener("mouseleave", () => box.classList.remove("fphov"));
 })();
 onActivate($("fp"), () => fireToggle());
 $("mplay").onclick = () => {

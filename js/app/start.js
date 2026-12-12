@@ -23,25 +23,32 @@ applyLang();
 window.fitReady = 1;
 fitAll();
 Promise.resolve(sidesP).then(() => window.cabinReady && window.cabinReady());
-/* phones and narrow screens have no "?" button: once per visit the things you can tap glow for a moment, at the start
-   and once more after the first swipe (the window and the tree are off screen at first) */
-if (SMALL()) {
-  let peeks = 0,
-    st;
-  const peek = () => {
-    if (peeks++ >= 2 || document.body.classList.contains("wopen")) return;
-    document.body.classList.add("hints", "peek");
-    setTimeout(() => document.body.classList.remove("hints", "peek"), 3500);
-  };
+/* phones and narrow screens have no "?" button and no hover: each thing you can tap (the window, the cat, the fireplace,
+   the lit candles) glows for a moment when it comes into view, the first two times in a visit */
+if (SMALL() && window.IntersectionObserver) {
+  let seen = {};
   try {
-    peeks = sessionStorage.getItem("cabin.peek") ? 2 : 0;
-    sessionStorage.setItem("cabin.peek", "1");
+    seen = JSON.parse(sessionStorage.getItem("cabin.pk") || "{}");
   } catch (e) {}
-  setTimeout(peek, 2600);
-  $("view").addEventListener("scroll", () => {
-    clearTimeout(st);
-    if (peeks == 1) st = setTimeout(peek, 350);
-  }, { passive: true });
+  const glow = (id) => {
+    const els = id == "cg" ? [...document.querySelectorAll("#cg .cdl.pub")] : [$(id)];
+    els.forEach((e) => e.classList.add("pk"));
+    setTimeout(() => els.forEach((e) => e.classList.remove("pk")), 2600);
+  };
+  const io = new IntersectionObserver(
+    (es) =>
+      es.forEach((en) => {
+        const id = en.target.id;
+        if (!en.isIntersecting || document.body.classList.contains("wopen")) return;
+        if ((seen[id] = (seen[id] || 0) + 1) >= 2) io.unobserve(en.target);
+        try {
+          sessionStorage.setItem("cabin.pk", JSON.stringify(seen));
+        } catch (e) {}
+        setTimeout(() => glow(id), 400);
+      }),
+    { threshold: 0.4 }, // the cat is wider than a phone screen, so it never shows 60% of itself
+  );
+  setTimeout(() => ["win", "cat", "fp", "cg"].forEach((id) => (seen[id] || 0) < 2 && $(id) && io.observe($(id))), 2200);
 }
 /* the Rooms button glows a few times at the start, while the lamp hint shows, so the plain way to every writeup is seen at once */
 setTimeout(() => {
