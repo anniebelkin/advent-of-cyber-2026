@@ -1,0 +1,519 @@
+/* ====================================================================================================
+   the text box: title, intro text, socials, the Discord card, the Advent of Cyber button and the legend
+   ==================================================================================================== */
+/* intro panel under the lantern */
+#intro {
+  left: 50.65%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(33.5cqw, 80vw);
+  height: auto;
+  padding: max(16px, 1.9cqw) max(20px, 2.4cqw) max(18px, 2.1cqw);
+  text-align: center;
+  color: #f3e7d3;
+  background: rgba(14, 9, 6, 0.52);
+  -webkit-backdrop-filter: blur(7px);
+  backdrop-filter: blur(7px);
+  border: 1px solid rgba(255, 214, 150, 0.2);
+  border-radius: max(10px, 1.2cqw);
+  box-shadow: 0 0.5cqw 2.2cqw rgba(0, 0, 0, 0.42);
+  z-index: 6;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 214, 150, 0.35) transparent;
+  max-height: 44cqw;
+  overscroll-behavior-x: auto;
+  overscroll-behavior-y: contain;
+  overflow-x: hidden;
+}
+#intro h1 {
+  font-size: max(1.4rem, 2.2cqw);
+  line-height: 1.08;
+  margin: 0 0 max(8px, 0.7cqw);
+  white-space: nowrap;
+}
+#intro p {
+  margin: 0;
+  font-size: max(11px, 1.02cqw);
+  line-height: 1.5;
+  color: rgba(246, 234, 216, 0.94);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.irow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: max(10px, 1.4cqw);
+  flex-wrap: wrap;
+  margin-top: max(12px, 1.2cqw);
+}
+.isoc {
+  display: flex;
+  gap: max(6px, 0.6cqw);
+}
+.isoc :is(a, .dsc) {
+  width: max(30px, 2.3cqw);
+  height: max(30px, 2.3cqw);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 225, 170, 0.45);
+  color: #f6e8cf;
+  background: rgba(0, 0, 0, 0.28);
+  transition: 0.25s;
+}
+.isoc :is(a, .dsc):hover,
+.isoc :is(a, .dsc):focus-visible,
+.isoc .dsc[aria-expanded="true"] {
+  transform: translateY(-2px);
+  color: #ffd36b;
+  box-shadow: 0 0 14px #ffd36b;
+  outline: none;
+}
+.isoc svg {
+  width: 55%;
+  height: 55%;
+  fill: currentColor;
+}
+
+/* header */
+h1 {
+  font:
+    700 clamp(1.7rem, 3vw, 2.9rem)/1.05 "Mountains of Christmas",
+    Fraunces,
+    serif;
+  margin: 0;
+  color: #fff;
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 0 6px #ff4f7b,
+    0 0 18px #ff4f7b,
+    0 0 38px #ff2d6b;
+}
+h1 span {
+  color: #7dffcf;
+  text-shadow:
+    0 0 6px #19e3a1,
+    0 0 22px #19e3a1;
+}
+.legend {
+  --kc: max(0.6px, 0.036cqw);
+  margin-top: max(10px, 1cqw);
+  padding-top: max(6px, 0.6cqw);
+  border-top: 1px solid rgba(255, 214, 150, 0.18);
+  color: rgba(246, 234, 216, 0.9);
+}
+.gp {
+  text-align: center;
+}
+.legend h5 {
+  margin: 0 0 max(6px, 0.6cqw);
+  font:
+    600 max(11px, 0.9cqw) Fraunces,
+    serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffd9a0;
+}
+.lgrid {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: max(6px, 1cqw);
+  align-items: start;
+}
+.lg {
+  display: flex;
+  align-items: flex-start;
+  gap: max(6px, 0.6cqw);
+}
+.lg.l {
+  justify-content: flex-start;
+}
+.lg.r {
+  justify-content: flex-end;
+}
+.gp b {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.35em;
+  color: #ffd9a0;
+  font-weight: 600;
+  font-size: inherit;
+  line-height: 1.15;
+}
+.gh {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  font-size: max(10px, 0.8cqw);
+  margin-bottom: 0.35em;
+}
+.gh .arr {
+  width: 1.5em;
+  height: 1.5em;
+}
+.gh b .cnt {
+  white-space: nowrap;
+}
+.lt {
+  font-size: max(10px, 0.8cqw);
+  opacity: 0.92;
+  white-space: nowrap;
+}
+.lgc {
+  --k: var(--kc);
+  margin-top: calc(26 * var(--kc));
+  display: block;
+  position: relative;
+  flex: none;
+  width: calc(8 * var(--k));
+  height: calc(45 * var(--k));
+  margin: calc(26 * var(--kc)) calc(5 * var(--k)) 0;
+}
+
+/* the candle itself, cut from the cabin picture; clipped to the wax so the wall behind it doesn't show */
+.lgc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(../img/dark.jpg) no-repeat;
+  background-size: calc(1376 * var(--k)) auto;
+  background-position: calc(var(--px) * var(--k) * -1) calc(var(--py) * var(--k) * -1);
+  clip-path: inset(calc(3.5 * var(--k)) calc(1 * var(--k)) calc(2 * var(--k)) calc(2.5 * var(--k)) round calc(0.8 * var(--k)));
+  translate: -1px 0; /* the wax, 1px left: under its flame */
+}
+[data-theme="light"] .lgc::before {
+  background-image: url(../img/lit.jpg);
+}
+.lgf {
+  position: absolute;
+  left: 0;
+  top: calc(-26 * var(--k));
+  width: calc(9 * var(--k));
+  height: calc(71 * var(--k));
+  overflow: visible;
+  pointer-events: none;
+}
+.lgdw {
+  display: block;
+  flex: none;
+  width: calc(34 * var(--kc));
+  text-align: center;
+}
+.lgd {
+  height: max(32px, 2.9cqw);
+  width: auto;
+  display: block;
+  margin: 0 auto;
+}
+.lgd.l {
+  display: none;
+}
+[data-theme="light"] .lgd.d {
+  display: none;
+}
+[data-theme="light"] .lgd.l {
+  display: block;
+}
+.lgb {
+  --dm: 2.3;
+  --k: calc(0.058cqw * 2.3 / 1.52);
+  position: relative;
+  display: block;
+  flex: none;
+  width: calc(40 * var(--k));
+  height: calc(40 * var(--k));
+}
+.lgb::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(../img/dark.jpg) no-repeat;
+  background-size: calc(1376 * var(--k)) auto;
+  background-position: calc(var(--px) * var(--k) * -1) calc(var(--py) * var(--k) * -1);
+  -webkit-mask-image: radial-gradient(circle, #000 46%, transparent 50%);
+  mask-image: radial-gradient(circle, #000 46%, transparent 50%);
+}
+[data-theme="light"] .lgb::before {
+  background-image: url(../img/lit.jpg);
+}
+.lgb.p::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(../img/dark.jpg) no-repeat;
+  background-size: calc(1376 * var(--k)) auto;
+  background-position: calc(var(--px) * var(--k) * -1) calc(var(--py) * var(--k) * -1);
+  filter: grayscale(0.92) brightness(1.55) contrast(0.55) blur(0.4px);
+  clip-path: circle(calc(var(--dm) * 0.5cqw) at 50% 50%);
+}
+[data-theme="light"] .lgb.p::after {
+  background-image: url(../img/lit.jpg);
+}
+.lgb.p .orn {
+  z-index: 1;
+}
+.lgi:hover .orn.s2.lgo {
+  --hg: 2.8;
+  filter: brightness(1.3) saturate(1.35) drop-shadow(0 0 6px rgba(255, 214, 120, 0.9));
+}
+.lgi:hover .orn:is(.s1, .s2).lgo .n {
+  font-size: max(11px, calc(var(--dm) * 0.5cqw));
+}
+.lgi:hover .lgf .halo {
+  transform: scale(1.7);
+}
+.lgi:hover .lgf .flame {
+  animation: flb 0.16s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 8px #ffc566);
+}
+.lgf .halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.3s;
+}
+.orn.lgo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: auto;
+  --dm: 2.3;
+  --c: #1fb84a; /* the no-team green, like most published ornaments */
+  margin: 0;
+}
+.lg .arr {
+  align-self: center;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+  fill: none;
+  stroke: #ffd9a0;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.gh.l .arr {
+  animation: nudgeL 2.2s ease-in-out infinite;
+}
+@keyframes nudgeL {
+  50% {
+    transform: translateX(-4px);
+  }
+}
+.gh.r .arr {
+  animation: nudgeR 2.2s ease-in-out infinite;
+}
+@keyframes nudgeR {
+  50% {
+    transform: translateX(4px);
+  }
+}
+@media (max-width: 820px) {
+  .lt {
+    font-size: 10px;
+  }
+  .gh {
+    font-size: 10px;
+  }
+  .legend {
+    --kc: 0.04cqw;
+  }
+}
+.aocbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  margin-top: max(10px, 1cqw);
+  padding: 0.4em 1em;
+  border-radius: 99px;
+  border: 1px solid rgba(255, 214, 150, 0.55);
+  color: #ffe3ae;
+  background: rgba(255, 200, 120, 0.1);
+  font: 600 max(11px, 0.85cqw) Fraunces,
+    serif;
+  text-decoration: none;
+  transition: 0.25s;
+  font-size: var(--ft, 14px);
+  font-weight: 600;
+}
+.aocbtn:hover,
+.aocbtn:focus-visible {
+  background: rgba(255, 200, 120, 0.25);
+  box-shadow: 0 0 14px rgba(255, 190, 90, 0.5);
+  outline: none;
+}
+
+/* Hebrew: a font that has the letters, and right-to-left text where it is a sentence */
+html[data-lang="he"] :is(#intro p, .aocbtn, .legend, #lh, #toast, #shint, #ld, .hh, .spanel) {
+  font-family: Heebo, system-ui, sans-serif;
+}
+html[data-lang="he"] :is(#intro p, .legend h5, #toast, .hh) {
+  direction: rtl;
+}
+[data-theme="light"] #intro {
+  background: rgba(96, 64, 32, 0.46);
+  border-color: rgba(255, 228, 175, 0.5);
+  box-shadow:
+    0 0.5cqw 2.2cqw rgba(0, 0, 0, 0.3),
+    0 0 2.4cqw rgba(255, 196, 110, 0.2);
+}
+[data-theme="light"] .legend {
+  border-top-color: rgba(255, 228, 175, 0.38);
+}
+
+/* ---------- legend: "?" that grows on hover ---------- */
+.lgc .lgn {
+  position: absolute;
+  left: 50%;
+  bottom: calc(1 * var(--k));
+  transform: translateX(-50%);
+  font: 600 max(8px, 0.62cqw) / 1 Fraunces, serif;
+  color: #ffd36b;
+  text-shadow: 0 0 2px #1e0e00, 0 1px 2px #1e0e00, 0 0 2px #1e0e00;
+  pointer-events: none;
+  transition: transform 0.2s, color 0.2s, text-shadow 0.2s;
+  transform-origin: 50% 60%;
+}
+.lgi:hover .lgn {
+  transform: translateX(-50%) scale(1.55);
+  color: #fff1b8;
+  text-shadow: 0 0 2px #ffd36b, 0 0 6px #ff9d2e, 0 0 10px #ff9d2e;
+}
+.gh, .gp b { direction: ltr; }
+.legend.stack .gh b { flex-direction: column; align-items: center; }
+.legend.stack .gh { align-items: flex-start; }
+.legend.stack .gh .arr { margin-top: -0.2em; }
+html[data-lang="he"] .legend h5 { font-size: max(14px, 1.25cqw); letter-spacing: 0.05em; }
+
+/* ---------- legend: images under the titles, labels in the middle ---------- */
+.lgrid { display: grid; grid-template-columns: 1fr auto 1fr; column-gap: max(8px, 1.2cqw); row-gap: max(5px, 0.5cqw); align-items: center; justify-items: center; direction: ltr; }
+.lgrid .gh { margin: 0; }
+.lgi { display: flex; align-items: center; justify-content: center; min-height: max(30px, 3.3cqw); }
+.lgrid .lt { text-align: center; }
+html[data-lang="he"] .lgrid .lt { direction: rtl; }
+.lgs {
+  position: relative;
+  display: block;
+  background-size: calc(1376 * var(--k)) auto;
+  background-position: calc((var(--px) - 60) * var(--k) * -1) calc((var(--py) - 60) * var(--k) * -1);
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  filter: none !important;
+  --k: calc(0.0265cqw);
+  background: none !important;
+  overflow: visible;
+  filter: drop-shadow(0 0 2px rgba(255,226,140,.45)) drop-shadow(0 0 4px rgba(255,200,90,.35));
+  transition: filter .25s;
+  width: calc(64 * var(--kc));
+  height: calc(64 * var(--kc));
+  --u: calc(64 * var(--kc) / 90.8);
+}
+[data-theme="light"] .lgs { background-image: url(../img/lit.jpg); }
+.lgs .lgn { position: absolute; left: 50%; top: 50%; bottom: auto; transform: translate(-50%, -42%); font-size: max(10px, 0.85cqw); }
+.lgi:hover .lgs { filter: drop-shadow(0 0 2px rgba(255,236,170,.95)) drop-shadow(0 0 6px rgba(255,205,100,.9)) drop-shadow(0 0 12px rgba(255,170,50,.75)) !important; }
+.lgi:hover .lgs .lgn { transform: translate(-50%, -42%) scale(1.55); color: #fff1b8; text-shadow: 0 0 2px #ffd36b, 0 0 6px #ff9d2e, 0 0 10px #ff9d2e; }
+
+/* legend arrows next to the titles */
+.gh .arr { flex: none; fill: none; stroke: #ffd9a0; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.9; }
+
+/* ---------- intro: notice for small screens, invitation to the socials ---------- */
+#intro .pm { display: block !important; margin: 1.1em 0 0 !important; margin-top: .8em !important; }
+@media (max-width: 820px), (pointer: coarse) {
+  #intro .pd { display: none; }
+  #intro .pm { display: block; }
+}
+#intro .foll { font-size: 0.92em; font-style: italic; color: #e0a43a; font-weight: 600; text-shadow: 0 0 6px rgba(255,190,70,.55), 0 0 14px rgba(255,160,40,.35); margin: .35em 0 .5em !important; }
+html[data-lang="he"] #intro .foll { font-style: normal; }
+
+/* legend titles never wrap; arrows go first when it is tight */
+.gh b > span:first-child { white-space: nowrap; }
+.legend.noarr .gh .arr { display: none; }
+.lgs .lgsb {
+  background-size: calc(1376 * var(--k)) auto;
+  background-position: calc((var(--px) - 60) * var(--k) * -1) calc((var(--py) - 60) * var(--k) * -1);
+  position: absolute;
+  inset: 0;
+  background: none;
+  transform: translate(.55%,-2.2%) rotate(-5deg) scale(1.18);
+  clip-path: polygon(50% 3%, 60% 36%, 94% 37%, 68% 57%, 78% 88%, 50% 69%, 22% 88%, 32% 57%, 6% 37%, 40% 36%);
+}
+[data-theme="light"] .lgs .lgsb { background-image: url(../img/lit.jpg); }
+.lgs .lgn, .lgi:hover .lgs .lgn { color: #fff; text-shadow: none; transform: translate(-50%, -42%); z-index: 2; }
+#intro .pd { display: none !important; }
+html:not([data-theme="light"]) #intro .foll, body:not([data-theme="light"]) #intro .foll { text-shadow: 0 0 5px rgba(255,200,90,.8), 0 0 12px rgba(255,170,50,.65), 0 0 22px rgba(255,150,30,.4); }
+.lgs .lgsb i { position: absolute; inset: 0; transform: scale(.8475) rotate(5deg) translate(-.55%,2.2%);
+  background: url(../img/dark.jpg) no-repeat; background-size: calc(1376 * var(--u)) auto;
+  background-position: calc((var(--px) - 45.4) * var(--u) * -1) calc((var(--py) - 45.4) * var(--u) * -1); }
+[data-theme="light"] .lgs .lgsb i { background-image: url(../img/lit.jpg); }
+.lgs .lgn, .lgi:hover .lgs .lgn { color: #fff; text-shadow: 0 0 2px #000, 0 1px 2px #000; font-size: max(9px, .72cqw); }
+.lgi:hover .lgs .lgn { transform: translate(-50%, -42%) scale(1.55); }
+#intro .foll, html:not([data-theme="light"]) #intro .foll, [data-theme="light"] #intro .foll { margin: .5em 0 .7em; font-size: max(11px, 1.02cqw); font-style: normal !important; font-weight: 400; color: rgba(246,234,216,.94); text-shadow: 0 1px 3px rgba(0,0,0,.6); }
+[data-theme="light"] #intro .foll { color: inherit; text-shadow: none; }
+#intro h1 span { transition: text-shadow .25s, color .25s; cursor: default; }
+#intro h1 span:hover { color: #b8ffe6; text-shadow: 0 0 4px #fff, 0 0 10px #19e3a1, 0 0 24px #19e3a1, 0 0 48px #19e3a1, 0 0 70px #0fc98a; }
+#intro .pm small { display: block; font-size: .85em; opacity: .8; margin-top: .3em; }
+
+/* phones */
+@media (pointer: coarse) { #intro { top: 55%; transform: translate(-50%, -50%) scale(0.92); } }
+#intro::-webkit-scrollbar { width: 6px; }
+#intro::-webkit-scrollbar-thumb { background: rgba(255, 214, 150, 0.35); border-radius: 6px; }
+@media (pointer: fine) { #intro { top: calc(50% - 18.5cqw); transform: translate(-50%, 0); } }
+
+/* the box never reaches the line of text above the scroll bar: when space runs out it scrolls inside instead of growing */
+@media (pointer: fine) { #intro { max-height: min(44cqw, calc(83.1dvh - 76px)); } }
+@media (pointer: coarse) { #intro { max-height: min(44cqw, calc(97.8dvh - 160px)); } }
+
+/* if the three-column legend does not fit the box, it collapses: AoC 2026 first (image + label), Side Quests under it */
+.lgrid .lt2 { display: none; }
+.legend.col .lgrid { grid-template-columns: auto auto; justify-content: center; justify-items: start; column-gap: max(12px, 1.6cqw); }
+.legend.col .lgrid > :nth-child(2) { display: none; }
+.legend.col .lgrid .lt2 { display: block; }
+.legend.col .lgrid .gh { grid-column: 1 / -1; justify-self: center; margin-top: .4em; }
+.legend.col .lgrid .gh .arr { display: none; }
+.legend.col .lgrid > .gh.r { order: 10; }
+.legend.col .lgrid > .gh.l { order: 30; margin-top: .9em; }
+.legend.col .lgrid > :nth-child(6) { order: 12; }
+.legend.col .lgrid > :nth-child(7) { order: 13; }
+.legend.col .lgrid > :nth-child(10) { order: 14; }
+.legend.col .lgrid > :nth-child(11) { order: 15; }
+.legend.col .lgrid > :nth-child(14) { order: 16; }
+.legend.col .lgrid > :nth-child(15) { order: 17; }
+.legend.col .lgrid > :nth-child(4) { order: 32; }
+.legend.col .lgrid > :nth-child(5) { order: 33; }
+.legend.col .lgrid > :nth-child(8) { order: 34; }
+.legend.col .lgrid > :nth-child(9) { order: 35; }
+.legend.col .lgrid > :nth-child(12) { order: 36; }
+.legend.col .lgrid > :nth-child(13) { order: 37; }
+.legend.col .lgrid .lgi, .legend.col .lgrid .lt { justify-self: center; }
+.legend.col .lgrid .lt { text-align: left; justify-self: start; }
+html[data-lang="he"] .legend.col .lgrid .lt { text-align: left; direction: rtl; }
+
+/* Discord: not a link; hovering (or tapping) the icon opens a small card with the username and a copy button */
+.isoc .dsc { cursor: pointer; }
+#dtip { position: fixed; left: 0; top: 0; z-index: 95; display: flex; align-items: center; gap: 0.6em; padding: 0.45em 0.5em 0.45em 0.8em;
+  border-radius: 10px; background: rgba(28, 18, 10, 0.96); border: 1px solid rgba(217, 184, 92, 0.6); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  color: #f6e8cf; font: 500 13px/1.3 Fraunces, Georgia, serif; direction: ltr;
+  opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity 0.15s, transform 0.15s, visibility 0s 0.15s; }
+#dtip.on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.15s, transform 0.15s; }
+#dtip::after { content: ""; position: absolute; left: var(--ax, 50%); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(217, 184, 92, 0.6); }
+#dtip.below::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: rgba(217, 184, 92, 0.6); }
+#dtip .dl { color: #ffd36b; font-weight: 600; }
+#dtip .dw { display: flex; align-items: center; gap: 0.35em; }
+#dtip code { font: 13px "JetBrains Mono", monospace; background: rgba(255, 255, 255, 0.07); padding: 0.25em 0.5em; border-radius: 6px; -webkit-user-select: text; user-select: text; }
+[data-theme="light"] #dtip { background: rgba(78, 54, 32, 0.96); border-color: rgba(255, 228, 175, 0.75); color: #fff; }
+
+/* ---------- legend: the AoC "Ready" ornament opens the reader's guide (content/writeups/tutorial.md); the guide and pending ornaments glow gold ---------- */
+#lgw { cursor: pointer; border-radius: 50%; }
+#lgwh { cursor: pointer; border-radius: 6px; }
+:is(#lgw, #lgwh):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+#lgwh:focus-visible .lgf .halo { transform: scale(1.7); }
+#lgw:focus-visible .orn.s2.lgo { --hg: 2.8; filter: brightness(1.3) saturate(1.35) drop-shadow(0 0 6px rgba(255, 214, 120, 0.9)); }
+#lgw .orn.lgo { --c: #ffc83d; --hr: 10; }
+.lgb.p .orn.lgo { --c: #ffc83d; }

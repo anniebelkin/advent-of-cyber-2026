@@ -1,7 +1,7 @@
 # Content guide
 
 Everything the site shows about rooms comes from this folder — no code changes needed.
-**Quick start for a new writeup:** copy [`writeups/aoc-00.md`](writeups/aoc-00.md) (the template — it uses every element below), rename it, replace the text, and fill the room's fields in `rooms.json`.
+**Quick start for a new writeup:** copy [`writeups/tutorial.md`](writeups/tutorial.md) (the readers' guide, opened from the legend's **Ready** ornament or, in the hard design, its **Ready** candle — it uses every element below, and the comments in it show how), rename it, replace the text, and fill the room's fields in `rooms.json`.
 
 ## 1. `rooms.json` — the list of rooms
 ```json
@@ -21,13 +21,14 @@ Everything the site shows about rooms comes from this folder — no code changes
 |---|---|---|
 | `he` | Hebrew title | the title in Hebrew |
 | `difficulty` | `info` · `easy` · `medium` · `hard` · `insane` | signal-bar chip in the Overview (blue / green / amber / red / purple) |
-| `team` | `blue` · `red` · `purple` | shield chip in the Overview **and** the ornament's glow color (no team = green) |
+| `team` | `blue` · `red` · `purple` | shield chip in the Overview **and** the ornament's glow color or the hard candle's stripe (no team = green) |
 | `content` | list of `website` · `vm` · `file` · `network` · `cloud` · `agent` | small icons with a tooltip |
 | `tags` | list of words | `#tag` chips |
-| `video` | YouTube / Vimeo / `.mp4` link | the walkthrough video at the end of the Overview (with a *Watch on YouTube ↗* link under it) |
+| `video` | YouTube / Vimeo / `.mp4` link | the walkthrough video at the end of the Overview (with *From the start* and *Dim while playing* under it) |
 
 ## 2. `writeups/` — one markdown file per writeup
 * easy room: `aoc-00.md` … `aoc-24.md` (two digits) · hard room: `hard-01.md` … `hard-10.md`
+* the readers' guide: `tutorial.md` (its details are the `guide` entry in `rooms.json`, its image is in `img/tutorial/`; framed-note borders are in `img/borders/`)
 * Hebrew version (optional): same name with `.he.md`, e.g. `aoc-03.he.md`. A writeup follows the page language (flags); in the writeup bar the flag of a missing language is dimmed.
 
 ## How the state is decided
@@ -55,7 +56,7 @@ Summary, loose notes, follow-up rooms…
 * Write the three `#` headings **in English in both languages** — the site shows them translated (Hebrew: סקירה / מדריך / סיכום). `Walkthrough` also works for Writeup, `Summary` for Wrap-up. Any other `#` heading becomes an extra section.
 * The title, the dividers, the meta chips and the walkthrough video (from `rooms.json`) are added **automatically** — don't write them.
 * The Overview is shown right under the title, without a heading (you still write `# Overview` in the markdown). The other sections start open and fold with their heading; the ☰ button in the writeup bar jumps to any section or `##` part. `##` / `###` headings fold their own part.
-* The Writeup section gets an **Answers only** checkbox (every visit starts unchecked = everything): checked, only room questions and their answers stay. So mark room questions correctly — the checkbox hides by type.
+* The Writeup section gets an **Answers only** checkbox next to its title (every visit starts unchecked = everything): checked, only room questions and their answers stay. So mark room questions correctly — the checkbox hides by kind (readers don't see the kind).
 * `<!-- comments -->` are never shown; use them for notes to yourself.
 
 ## 4. Elements
@@ -66,18 +67,22 @@ Summary, loose notes, follow-up rooms…
 | Code block | ```` ``` ```` … ```` ``` ```` (gets a copy button) |
 | Table | `\| a \| b \|`, then `\|---\|---\|`, then rows. Too wide → shown shrunk, click to expand. |
 | Image | `![alt](aoc-02/terminal.webp)` — a path without `http` / `/` is read from `content/img/`. Fitted to the width; if it's bigger, clicking opens it full size. |
+| Cheat-sheet list | a list where **every** item is ``- `command` what it does`` → two columns (commands, then what they do), no table head |
+| Images side by side | several images on one line: `![a](x.webp) ![b](y.webp)` — shrunk to fit the width |
 | Image that never opens | `![alt](aoc-02/terminal.webp){fit}` |
 | Video | `@video https://youtu.be/…` (YouTube, Vimeo or .mp4). While it plays the cabin goes quiet; with *Dim while playing* on (a switch under the video) it moves to the middle, the page around it dims and scrolling waits until it pauses. |
-| Room question | `:::question` … `:::` — a question needed to finish the room |
-| Exercise question | `:::question exercise` … `:::` — a question inside an interactive part |
-| Extra question | `:::question extra` … `:::` — my own bonus question |
-| Personal note | `:::note` … `:::` (with a label: `:::note Tip`) |
+| Room question | `:::question` … `:::` — a question needed to finish the room (the ones **Answers only** keeps) |
+| Other question | `:::question extra` … `:::` (or `exercise` / `other` / `bonus`) — any other question; looks the same |
+| Question title | words after it: `:::question Question 1`, `:::question extra Warm-up` — shown above the question; no title = nothing shown |
+| Inline icons | `{diff:easy}` · `{team:red}` · `{icon:vm}` · `{tag:web}`: the same icons as the top of the Overview; `{ui:menu}` `{ui:theme}` `{ui:sound}` `{ui:lang}` `{ui:open}` `{ui:close}` `{ui:dim}` `{ui:restart}`: the writeup's own buttons, anywhere in the text or in a table (values as in `rooms.json`) |
+| Legend | `:::legend`, then per group a `### Title` and rows of `<icon> label` or `- label` for a note without an icon, shown at the bottom of its box (the icon is a `{…}` token shown without its text, `` `code` ``, or one word / emoji); groups split by `+++`, closed by `:::`. Shown as small boxes side by side. |
+| Framed note | `:::tip` (Sweet Cheat Sheet) · `:::eggs` (Christmas Eggs?) · `:::followup` (Follow Up!) … `:::` — centered text in a decorated frame (`img/borders/<kind>_top.png` / `_bottom.png` + a css frame line); it grows with the text. One image inside = a picture frame (the image fills it; any other text goes over the picture). Optional width: `:::tip 420` or `:::tip 80%`. |
 | Card stack | `::::cards`, cards separated by a line `+++`, closed by `::::` |
 | Nested card stack | more colons: `:::::cards` … `:::::` (a block closes on the **same** number of colons, so `:::question` works inside `::::cards`) |
 
 Inside a question:
 ```
-:::question exercise
+:::question extra Exercise
 What is the flag?            ← the question (any number of lines)
 answer: THM{flag}            ← optional; folded until clicked
 hint: Look at the headers.   ← 0 or more; each one is a card, shown one by one with the 💡 button
@@ -85,7 +90,7 @@ hint: Still stuck? Try curl -I.
       Lines after a hint continue it.
 :::
 ```
-Write flags in full (`answer: THM{…}`): until 01.01.2027 the site shows them as stars by itself. Answers are always left-to-right, even in Hebrew.
+Write flags in full (`answer: THM{…}`): until 01.01.2027 the site shows them as stars by itself (`_`, `-` and `.` stay, so the shape shows). Answers are always left-to-right, even in Hebrew.
 
 ## 5. Images — `content/img/`
 * `content/img/dividers/` – the title and section dividers (`aoc-title.webp`, `aoc-section.webp`).

@@ -33,8 +33,18 @@ window.CONTENT = { event: "https://tryhackme.com/adventofcyber26", aoc: [], hard
   C.event = (data && data.event) || C.event;
   C.aoc = (data && data.aoc) || blank(25, 0, "Room");
   C.hard = (data && data.hard) || blank(10, 1, "Hard room");
-  await Promise.all(
-    [
+  /* the reader's guide: how to read and use the writeups. Opened from the AoC "Ready" ornament in the legend.
+     Its markdown is content/writeups/tutorial.md (+ .he.md); its chips and video come from rooms.json "guide". */
+  C.guide = Object.assign({ title: "How to read the writeups" }, data && data.guide, { md: {} });
+  const guideMd = async () => {
+    const en = await get("content/writeups/tutorial.md"),
+      he = await get("content/writeups/tutorial.he.md");
+    if (en) C.guide.md.en = en;
+    if (he) C.guide.md.he = he;
+  };
+  await Promise.all([
+    guideMd(),
+    ...[
       [C.aoc, "aoc", 0],
       [C.hard, "hard", 1],
     ].flatMap(([list, key, first]) =>
@@ -49,8 +59,11 @@ window.CONTENT = { event: "https://tryhackme.com/adventofcyber26", aoc: [], hard
         room.state = en ? 2 : 1;
       }),
     ),
-  );
-  for (const src of ["js/i18n.js", "js/markdown.js", "js/app.js"])
+  ]);
+  /* the app, in order: the files share their top-level names, and each one may use only what the earlier ones defined
+     while it loads (anything, later, from inside its functions) */
+  const APP = ["core", "sound", "state", "snow", "tooltips", "writeup-build", "writeup-parts", "writeup-video", "writeup-open", "open-fx", "dreidel", "panels", "cabin", "scroll", "fit", "start"];
+  for (const src of ["js/i18n.js", "js/markdown.js", ...APP.map((f) => `js/app/${f}.js`)])
     await new Promise((ok) => {
       const s = document.createElement("script");
       s.src = VER ? src + "?" + VER : src;

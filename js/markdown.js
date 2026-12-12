@@ -1,19 +1,27 @@
 /*
  * Markdown renderer for the writeups (content/writeups/*.md). The full authoring guide is content/README.md and a
- * demo of every element is content/writeups/aoc-00.md. In short:
+ * demo of every element is content/writeups/tutorial.md (the reader's guide). In short:
  *   # Overview / # Writeup / # Wrap-up     the main sections (English keywords in every language); other # headings = extra sections
  *   ## / ###            headings that fold their section (not inside cards or hints)
  *   > **TL;DR:** …      call-out (TL;DR box)
  *   | a | b |           table (header row, then a |---|---| line; cells may hold inline markdown)
  *   - item / 1. item    lists             ```code```        code block with a copy button
+ *   - `cmd` what it does   (every item like this) → two columns: commands | what they do
  *   **bold** *italic* `code` [text](url)
  *   ![alt](path)        image; a path without http or / is read from content/img/; add {fit} after it to turn off click-to-zoom
  *   @video <url>        YouTube / Vimeo / .mp4
- *   :::question [exercise|extra]   question text … answer: … hint: … (any number of hints)   :::
- *   :::cards  card 1  +++  card 2  :::   card stack (nestable)        :::note [label]  …  :::   personal note
+ *   {diff:easy} {team:red} {icon:vm} {tag:web}   the same chips the Overview shows (drawn by js/app/writeup-build.js through MD.chip)
+ *   {ui:menu|theme|sound|lang|open|close|dim|restart}   the writeup's own buttons, as small icons
+ *   :::legend  ### Group title  {diff:easy} Easy  …  +++  next group  :::   a compact map-style legend: one small box per group,
+ *                                each row = an icon (bare, without its text) + a label
+ *   :::question [extra] [title]   question text … answer: … hint: … (any number of hints)   :::
+ *                                 no word = a room question ("Answers only" keeps just those); extra (or exercise / other /
+ *                                 bonus) = any other question. The rest of the line is an optional title shown above it.
+ *   :::cards  card 1  +++  card 2  :::   card stack (nestable)
+ *   :::tip / :::eggs / :::followup [width]  …  :::   a note in a painted frame (Sweet Tip / Christmas Eggs? / Follow Up!)
  * <!-- comments --> never show on the site.
  * Containers start with 3 or more colons and end on a line of colons alone; more colons only help the eye when nesting.
- * Answers holding a flag (THM{…}) show it with stars until the end of 2026; the .md files keep the full flag.
+ * Answers holding a flag (THM{…}) show it with stars until the end of 2026 (only _ - . stay visible); the .md files keep the full flag.
  * Everything is HTML-escaped first; only http(s), mailto and relative links/images are allowed.
  */
 const MD = (() => {
@@ -33,17 +41,18 @@ const MD = (() => {
         (_, a, u, fit) => `<img class="wimg" src="${imgSrc(u)}" alt="${a}" loading="lazy"${fit ? " data-fit" : ""}>`,
       )
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${safe(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`)
+      .replace(/\{(diff|team|icon|tag|ui):([\w-]+)\}/g, (m, k, v) => (api.chip && api.chip(k, k == "tag" ? v : v.toLowerCase())) || m)
       .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
       .replace(/(^|[^*\w])\*([^*\s][^*]*)\*(?!\w)/g, "$1<i>$2</i>");
     return s.replace(/\u0000(\d+)\u0000/g, (_, n) => keep[+n]);
   }
 
-  /* videos report play / pause to the page (js/app.js silences the cabin and dims around them) */
-  /* YouTube starts as its thumbnail + a play button; clicking it loads the player and starts it (js/app.js) */
+  /* videos report play / pause to the page (js/app/writeup-video.js silences the cabin and dims around them) */
+  /* YouTube starts as its thumbnail + a play button; clicking it loads the player and starts it (js/app/writeup-video.js) */
   const PLAY = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30"/><path d="M26 20l20 12-20 12z"/></svg>';
   const MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/></svg>';
   const RESTART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 108-8 8.3 8.3 0 00-5.7 2.3L4 8.5"/><path d="M4 4v4.5h4.5"/></svg>';
-  /* under a video: "from the start" and the "dim while playing" switch (js/app.js keeps it in step with ⚙ Settings) */
+  /* under a video: "from the start" and the "dim while playing" switch (js/app/writeup-video.js keeps it in step with ⚙ Settings) */
   function video(url, label, dim, restart) {
     url = (url || "").trim();
     let m;
@@ -67,7 +76,7 @@ const MD = (() => {
   function answer(ans) {
     if (REDACT && FLAG.test(ans)) {
       FLAG.lastIndex = 0;
-      const hid = ans.replace(FLAG, (f) => "THM{" + "*".repeat(Math.max(6, f.length - 5)) + "}");
+      const hid = ans.replace(FLAG, (f) => "THM{" + f.slice(4, -1).replace(/[^_.-]/g, "*") + "}"); // the shape stays: _ - . show
       return `<div class="cw rd"><code tabindex="0" data-rd="1">${esc(hid)}</code></div>`; // no copy button: there is nothing to copy
     }
     FLAG.lastIndex = 0;
@@ -110,7 +119,7 @@ const MD = (() => {
     return parts;
   }
 
-  /* card stack: the page script (js/app.js) adds sliding, swiping and the arrows' behaviour */
+  /* card stack: the page script (js/app/writeup-parts.js) adds sliding, swiping and the arrows' behaviour */
   function stack(cards, ctx, extra = "") {
     const d = ctx.depth || 0;
     return (
@@ -120,9 +129,12 @@ const MD = (() => {
     );
   }
 
-  const QT = { "": "room", room: "room", exercise: "ex", ex: "ex", extra: "extra", bonus: "extra" };
-  function question(type, lines, ctx) {
-    const t = QT[(type || "").toLowerCase()] || "room",
+  /* :::question [kind] [title]: the first word picks the kind only when it is one of these; the rest is the title */
+  const QT = { room: "room", extra: "other", exercise: "other", ex: "other", other: "other", bonus: "other" };
+  function question(args, lines, ctx) {
+    const m = (args || "").trim().match(/^(\S+)\s*(.*)$/) || ["", "", ""],
+      t = QT[m[1].toLowerCase()] || "room",
+      title = (QT[m[1].toLowerCase()] ? m[2] : (args || "").trim()).trim(),
       q = [],
       hints = [];
     let ans = "",
@@ -133,11 +145,9 @@ const MD = (() => {
       else if ((m = l.match(/^hint:\s*(.*)$/i))) hints.push((cur = [m[1]]));
       else if (cur) cur.push(l);
     }
-    const inner = { ...ctx, kinds: false, fold: false, depth: (ctx.depth || 0) + 1 },
-      label = { room: ctx.ui.qRoom, ex: ctx.ui.qEx, extra: ctx.ui.qExtra }[t],
-      tip = { room: ctx.ui.qRoomH, ex: ctx.ui.qExH, extra: ctx.ui.qExtraH }[t];
+    const inner = { ...ctx, kinds: false, fold: false, depth: (ctx.depth || 0) + 1 };
     return (
-      `<div class="q q-${t}"${ctx.kinds ? ` data-k="q-${t}"` : ""}><span class="qtag" tabindex="0" data-tip="${esc(tip || "")}">${esc(label)}</span><div class="qtext">${blocks(q, inner)}</div>` +
+      `<div class="q q-${t}"${ctx.kinds ? ` data-k="q-${t}"` : ""}>${title ? `<span class="qtag">${inline(title)}</span>` : ""}<div class="qtext">${blocks(q, inner)}</div>` +
       (ans || hints.length
         ? `<div class="qa">${ans ? `<details class="ans"><summary>${esc(ctx.ui.ans)}</summary>${answer(ans)}</details>` : ""}` +
           (hints.length ? `<button class="hbtn" type="button" data-total="${hints.length}">💡 <span>${esc(ctx.ui.hint)}</span> <small></small></button>` : "") +
@@ -161,6 +171,60 @@ const MD = (() => {
     }
     out.push(cur.trim());
     return out;
+  }
+
+  /* framed notes: :::tip · :::eggs · :::followup [width] — a note inside a painted frame. The decorations are two strips
+     (content/img/borders/<kind>_top.png and _bottom.png) pinned to the top and bottom; the frame line between them is css
+     (candy sides, ice, gold), so the note grows with its text and the art never stretches. A note holding just one image
+     becomes a picture frame: the image fills the frame, and any text in the note goes over it (the image still opens on click). width: 420 / 420px / 80% (default in the css) */
+  const BNOTE = { tip: "tip", cheatsheet: "tip", eggs: "eggs", easter: "eggs", followup: "followup", "follow-up": "followup", follow: "followup" },
+    BN_LABEL = { tip: "Sweet cheat sheet", eggs: "Christmas eggs", followup: "Follow up" };
+  function bnote(kind, args, body, inner, K) {
+    const m = args.match(/^(\d{2,4})(px|%)?$/),
+      w = m ? ` style="--bw:${Math.min(+m[1], m[2] == "%" ? 100 : 2000)}${m[2] || "px"}"` : "",
+      isImg = (l) => /^!\[[^\]]*\]\([^)\s]+\)(\{fit\})?\s*$/.test(l.trim()),
+      imgs = body.filter(isImg),
+      pic = imgs.length == 1, // one image: a picture frame; any other lines go over the picture as a caption
+      rest = body.filter((l) => !isImg(l)),
+      cap = rest.some((l) => l.trim()) ? `<div class="bncap">${blocks(rest, { ...inner, kinds: false })}</div>` : "",
+      inside = pic ? `<figure class="mf">${inline(imgs[0].trim())}</figure>${cap}` : blocks(body, { ...inner, kinds: false }),
+      strip = (p) => `<img class="bnd b${p[0]}" src="${imgSrc(`borders/${kind}_${p}.png`)}" alt="" aria-hidden="true" loading="lazy">`;
+    return `<aside class="bnote bn-${kind}${pic ? " pic" : ""}"${w}${K("notes")} aria-label="${BN_LABEL[kind]}"><div class="bnf" aria-hidden="true"></div><div class="bnc">${inside}</div>${strip("top")}${strip("bottom")}</aside>`;
+  }
+
+  /* :::legend: groups split by +++; a heading line is the group's title; every other line is "<icon> label",
+     ("- label" = a note without an icon, shown at the bottom of the box), where <icon> is a {diff:…} {team:…} {icon:…} {tag:…} token (shown bare), `code`, or any one word / emoji */
+  function legend(body, ctx, K) {
+    const icon = (t) => {
+      const m = t.match(/^\{(diff|team|icon|tag|ui):([\w-]+)\}$/);
+      return (m && api.chip && api.chip(m[1], m[1] == "tag" ? m[2] : m[2].toLowerCase(), true)) || inline(t);
+    };
+    /* a group (between +++ lines) is one column; each "###" in it starts a box, stacked under the previous one */
+    const col = (ls) => {
+      const boxes = [[]];
+      for (const l of ls) {
+        if (/^#{1,6}\s+/.test(l) && boxes[boxes.length - 1].some((x) => /^#{1,6}\s+/.test(x))) boxes.push([]);
+        boxes[boxes.length - 1].push(l);
+      }
+      return boxes.length > 1 ? `<div class="wlgc">${boxes.map(box).join("")}</div>` : box(ls);
+    };
+    const box = (ls) => {
+      let title = "";
+      const rows = [],
+        notes = []; // "- label" rows: no icon, shown at the bottom of the box as full-width notes
+      for (const l of ls) {
+        if (!l.trim()) continue;
+        const h = l.match(/^#{1,6}\s+(.*)$/);
+        if (h) title = inline(h[1]);
+        else if (/^\s*-\s+/.test(l)) notes.push(`<div class="wlgn">${inline(l.replace(/^\s*-\s+/, ""))}</div>`);
+        else {
+          const m = l.trim().match(/^(\{[^}]+\}|`[^`]+`|\S+)\s*(.*)$/);
+          rows.push(`<span class="wlgi">${icon(m[1])}</span><span class="wlgl">${inline(m[2])}</span>`);
+        }
+      }
+      return `<div class="wlgb">${title ? `<div class="wlgt">${title}</div>` : ""}${rows.length ? `<div class="wlgr">${rows.join("")}</div>` : ""}${notes.join("")}</div>`;
+    };
+    return `<div class="wlg"${K("notes")}>${splitTop(body, /^\+\+\+\s*$/).map(col).join("")}</div>`;
   }
 
   /*
@@ -196,8 +260,8 @@ const MD = (() => {
               inner,
             ),
           );
-        else if (name == "note")
-          out.push(`<aside class="pnote"${K("personal")}><div class="pnl">✎ ${esc(args || ctx.ui.note)}</div>${blocks(body, { ...inner, kinds: false })}</aside>`);
+        else if (name == "legend") out.push(legend(body, ctx, K));
+        else if (BNOTE[name]) out.push(bnote(BNOTE[name], args, body, inner, K));
         else out.push(`<div class="blk">${blocks(body, inner)}</div>`); // unknown container: just its content
       } else if ((m = l.match(/^@video\s*(.*)$/i))) {
         out.push(`<div class="vwrap"${K("notes")}>${video(m[1], ctx.ui.vid, ctx.ui.dim, ctx.ui.restart)}</div>`);
@@ -227,10 +291,18 @@ const MD = (() => {
       } else if (/^\s*([-*]|\d+\.)\s+/.test(l)) {
         const ord = /^\s*\d+\./.test(l),
           items = [];
-        for (; i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i]); i++) items.push(`<li>${inline(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ""))}</li>`);
-        out.push(`<${ord ? "ol" : "ul"} class="ml"${K("notes")}>${items.join("")}</${ord ? "ol" : "ul"}>`);
-      } else if (/^!\[[^\]]*\]\([^)]+\)(\{fit\})?\s*$/.test(l)) {
-        out.push(`<figure class="mf"${K("notes")}>${inline(l.trim())}</figure>`);
+        for (; i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i]); i++) items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ""));
+        /* every item "`command` what it does": a cheat-sheet layout, commands in one column and what they do in the next */
+        const KV = /^(`[^`]+`)\s*(?:[-–—:]\s*)?(\S.*)$/,
+          kv = !ord && items.every((t) => KV.test(t));
+        const lis = items.map((t) => {
+          const m = kv && t.match(KV);
+          return m ? `<li><span class="kk">${inline(m[1])}</span><span class="kd">${inline(m[2])}</span></li>` : `<li>${inline(t)}</li>`;
+        });
+        out.push(`<${ord ? "ol" : "ul"} class="ml${kv ? " kv" : ""}"${K("notes")}>${lis.join("")}</${ord ? "ol" : "ul"}>`);
+      } else if (/^(\s*!\[[^\]]*\]\([^)]+\)(\{fit\})?)+\s*$/.test(l)) {
+        const row = (l.match(/!\[/g) || []).length > 1; // several images on one line: side by side
+        out.push(`<figure class="mf${row ? " mrow" : ""}"${K("notes")}>${inline(l.trim())}</figure>`);
         i++;
       } else {
         const p = [lines[i++]]; // the first line always counts (a "|" line that is not a table stays text)
@@ -279,5 +351,7 @@ const MD = (() => {
   }
   /* the whole file as one piece (no section split) */
   const render = (src, ui) => blocks(clean(src).split("\n"), { ui, kinds: false, fold: true, depth: 0 });
-  return { parse, render, video, inline, esc };
+  /* chip(kind, value, bare) → html for {diff:…} {team:…} {icon:…} {tag:…} {ui:…}; js/app/writeup-build.js sets it */
+  const api = { parse, render, video, inline, esc, chip: null, MOON, RESTART };
+  return api;
 })();

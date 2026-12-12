@@ -1,0 +1,112 @@
+/* ====================================================================================================
+   framed notes: :::tip (Sweet Cheat Sheet), :::eggs (Christmas Eggs?), :::followup (Follow Up!)
+   ==================================================================================================== */
+/* ---------- framed notes (:::tip · :::eggs · :::followup): a note in a painted frame ----------
+   Two decoration strips (.bnd.bt / .bnd.bb, cut from 2336×1752 pictures) are pinned to the top and bottom at the note's width,
+   so the art keeps its shape; the frame line between them is drawn here (.bnf) and the note grows with its text.
+   Numbers are pixels of the 2336-wide pictures, turned into sizes with (100cqw / 2336) = 1/2336 of the note's width, written out on each
+   element that uses it (a custom property holding cqw would be measured against the wrong container):
+   --mh  smallest height (the top and bottom art must not meet)        --f*  where the frame line runs (top right bottom left)
+   --p*  the text's distance from each edge (clear of all the art)     --i*  the inside of the frame, for a picture (.pic)
+   --pbs the bottom distance instead of --pb when a card stack ends the note (its arrows fit in the free middle of the bottom art)
+   Width: --bw (markdown: ":::tip 420" or ":::tip 80%"). */
+.sheet .bnote { --bw: 34rem; container-type: inline-size; position: relative; width: min(100%, var(--bw)); margin: 1.2rem auto; }
+.sheet .bnf { position: absolute; pointer-events: none;
+  top: calc(var(--ft) * (100cqw / 2336)); right: calc(var(--fr) * (100cqw / 2336)); bottom: calc(var(--fb) * (100cqw / 2336)); left: calc(var(--fl) * (100cqw / 2336)); }
+.sheet .bnd { position: absolute; left: 0; width: 100%; max-width: none; height: auto; border-radius: 0; pointer-events: none; z-index: 2; }
+.sheet .bnd.bt { top: 0; }
+.sheet .bnd.bb { bottom: 0; }
+.sheet .bnc { position: relative; z-index: 1; box-sizing: border-box; text-align: center; min-height: calc(var(--mh) * (100cqw / 2336));
+  display: flex; flex-direction: column; justify-content: center;
+  padding: calc(var(--pt) * (100cqw / 2336)) calc(var(--pr) * (100cqw / 2336)) calc(var(--pb) * (100cqw / 2336)) calc(var(--pl) * (100cqw / 2336)); }
+.sheet .bnc > :first-child { margin-top: 0; }
+.sheet .bnc > :last-child { margin-bottom: 0; }
+.sheet .bnc :is(ul, ol, pre, table, .cw) { text-align: start; }
+.sheet .bnc > :is(ul, ol, .tw) { align-self: center; max-width: 100%; } /* a list or table sits centered as a block, its lines still start on the left */
+
+/* a card stack placed straight in a framed note: the frame is its border — no box of its own, the arrows and counter take the frame's colors;
+   when the stack ends the note, its arrows sit low in the frame's free middle, so the bottom distance is --pbs instead of --pb */
+.sheet .bnc > .stack, [data-theme="light"] .sheet .bnc > .stack { margin: 0.2rem 0 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.sheet .bnc > .stack > .sv > .st > .card { padding-inline: 0.2rem; }
+.sheet .bnc:has(> .stack:last-child) { padding-bottom: calc(var(--pbs) * (100cqw / 2336)); }
+
+/* a note holding just one image: a picture frame — the note takes the picture's shape and the image fills the inside of the frame */
+.sheet .bnote.pic { aspect-ratio: 2336 / 1752; }
+.sheet .bnote.pic .bnc { position: absolute; min-height: 0; padding: 0; display: block;
+  top: calc(var(--it) * (100cqw / 2336)); right: calc(var(--ir) * (100cqw / 2336)); bottom: calc(var(--ib) * (100cqw / 2336)); left: calc(var(--il) * (100cqw / 2336)); }
+.sheet .bnote.pic .bnc > * { margin: 0; height: 100%; }
+.sheet .bnote.pic .bnc img { display: block; width: 100%; height: 100%; max-width: none; object-fit: cover; border-radius: 0; }
+
+/* text over a framed picture: centered on a soft shade, always light so it reads on any photo; clicks go through to the image (links stay clickable) */
+.sheet .bnote.pic .bncap { position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 12% 14%; text-align: center; pointer-events: none; height: auto;
+  background: radial-gradient(ellipse at center, rgba(5, 12, 24, 0.62), rgba(5, 12, 24, 0.25) 55%, transparent 80%); }
+.sheet .bnote.pic .bncap a { pointer-events: auto; }
+.sheet .bnote.pic .bncap > * { margin: 0.2rem 0; }
+.sheet .bnote.pic .bncap, [data-theme="light"] .sheet .bnote.pic .bncap { color: #f4fbff; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 10px rgba(0, 0, 0, 0.5); }
+.sheet .bnote.pic .bncap :is(b, strong, h4), [data-theme="light"] .sheet .bnote.pic .bncap :is(b, strong, h4) { color: #cfeeff; }
+
+/* Sweet Cheat Sheet (:::tip): candy cane; its sides are cut out of the picture and go on as plain cane (red in dark mode, white in light mode);
+   sugary text — warm cream, candy-red highlights, code as little white candies */
+.sheet .bn-tip { --mh: 790; --ft: 250; --fr: 86; --fb: 352; --fl: 88; --pt: 270; --pr: 270; --pb: 490; --pbs: 290; --pl: 270; --it: 125; --ir: 122; --ib: 122; --il: 124; }
+.sheet .bn-tip .bnf::before, .sheet .bn-tip .bnf::after { content: ""; position: absolute; top: 0; bottom: 0; width: calc(36 * (100cqw / 2336) - 0.1px);
+  background: linear-gradient(90deg, #7d141a, #b8242c 12%, #e5464d 30%, #c9303a 56%, #861820); } /* dark mode: red cane */
+[data-theme="light"] .sheet .bn-tip .bnf::before, [data-theme="light"] .sheet .bn-tip .bnf::after {
+  background: linear-gradient(90deg, #cdbdb2, #efe5dc 12%, #fffcf8 30%, #f6eee6 56%, #d6c6bb); } /* light mode: white cane */
+.sheet .bn-tip .bnf::before { left: 0; }
+.sheet .bn-tip .bnf::after { right: 0; }
+.sheet .bn-tip .bnc { color: #fff3ea; font-size: 1.02em; }
+.sheet .bn-tip .bnc :is(b, strong, h4) { color: #ff7a7a; }
+.sheet .bn-tip .bnc h4 { font: 700 1.5em/1.15 "Mountains of Christmas", cursive; margin: 0 0 0.4rem; }
+.sheet .bn-tip .bnc code.ic { background: #fffaf5; color: #c0262f; border: 1.5px dashed #e0464e; border-radius: 99px; padding: 0.05em 0.6em; }
+.sheet .bn-tip .bnc li::marker { color: #ff6b6b; }
+.sheet .bn-tip .bnc a { color: #ff9a9a; }
+[data-theme="light"] .sheet .bn-tip .bnc { color: #4a1b1b; }
+[data-theme="light"] .sheet .bn-tip .bnc :is(b, strong, h4) { color: #c0262f; }
+[data-theme="light"] .sheet .bn-tip .bnc a { color: #b3202a; }
+.sheet .bn-tip .bnc > .stack { --sc: #ff6b6b; }
+[data-theme="light"] .sheet .bn-tip .bnc > .stack { --sc: #c0262f; }
+.sheet .bn-tip ul.kv :is(.kk, .kd) { border-bottom-color: rgba(255, 120, 120, 0.35); }
+[data-theme="light"] .sheet .bn-tip ul.kv :is(.kk, .kd) { border-bottom-color: rgba(192, 38, 47, 0.3); }
+
+/* Christmas Eggs? (:::eggs): a thin gold frame with a metal shine; text like an old golden storybook — serif italic in warm gold */
+.sheet .bn-eggs { --mh: 1540; --ft: 152; --fr: 150; --fb: 130; --fl: 150; --pt: 620; --pr: 600; --pb: 720; --pbs: 470; --pl: 600; --it: 164; --ir: 162; --ib: 142; --il: 162; }
+.sheet .bn-eggs .bnf { border: max(3px, calc(18 * (100cqw / 2336))) solid transparent;
+  border-image: linear-gradient(135deg, #6e5010, #e9c96a 14%, #fff4c2 24%, #b8892b 38%, #f3d67a 52%, #8a6416 64%, #fbe9a6 78%, #c29634 90%, #6e5010) 1;
+  box-shadow: 0 0 calc(10 * (100cqw / 2336)) rgba(255, 205, 100, 0.35), inset 0 0 calc(8 * (100cqw / 2336)) rgba(255, 205, 100, 0.25); }
+.sheet .bn-eggs .bnc { color: #f4e2b0; font: italic 400 1.08em/1.5 Fraunces, Georgia, serif; text-shadow: 0 0 10px rgba(255, 200, 90, 0.25); }
+.sheet .bn-eggs .bnc :is(b, strong, h4) { font-style: normal; font-weight: 600;
+  background: linear-gradient(180deg, #fff2bf, #e2b85a 55%, #b8862a); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; }
+.sheet .bn-eggs .bnc h4 { font-size: 1.3em; margin: 0 0 0.4rem; }
+.sheet .bn-eggs .bnc code.ic { font-style: normal; background: rgba(255, 215, 120, 0.12); color: #ffe3a0; border: 1px solid rgba(226, 184, 90, 0.6); text-shadow: none; }
+.sheet .bn-eggs .bnc li::marker { color: #e2b85a; }
+.sheet .bn-eggs .bnc a { color: #ffd27a; }
+[data-theme="light"] .sheet .bn-eggs .bnc { color: #5b4312; text-shadow: none; }
+[data-theme="light"] .sheet .bn-eggs .bnc :is(b, strong, h4) { background: linear-gradient(180deg, #a8781c, #7a5410); -webkit-background-clip: text; background-clip: text; }
+[data-theme="light"] .sheet .bn-eggs .bnc code.ic { color: #6b4c0e; background: rgba(184, 134, 42, 0.12); }
+[data-theme="light"] .sheet .bn-eggs .bnc a { color: #8a5d00; }
+.sheet .bn-eggs .bnc > .stack { --sc: #e2b85a; }
+[data-theme="light"] .sheet .bn-eggs .bnc > .stack { --sc: #8a6416; }
+
+/* Follow Up! (:::followup): a frosted, see-through ice frame; frosty text — cool blue-white with a cold glow, code like frosted glass */
+.sheet .bn-followup { --mh: 1560; --ft: 95; --fr: 90; --fb: 72; --fl: 90; --pt: 440; --pr: 560; --pb: 370; --pbs: 230; --pl: 560; --it: 135; --ir: 130; --ib: 112; --il: 130; }
+.sheet .bn-followup .bnf { border: max(3px, calc(40 * (100cqw / 2336))) solid rgba(196, 232, 255, 0.3); border-radius: calc(46 * (100cqw / 2336));
+  box-shadow: 0 0 calc(22 * (100cqw / 2336)) rgba(190, 228, 255, 0.45), inset 0 0 calc(22 * (100cqw / 2336)) rgba(190, 228, 255, 0.4);
+  outline: 1px solid rgba(235, 248, 255, 0.55); outline-offset: -1px; }
+.sheet .bn-followup .bnf::before { content: ""; position: absolute; inset: calc(-40 * (100cqw / 2336)); border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0.35), transparent 18%, transparent 46%, rgba(255, 255, 255, 0.22) 52%, transparent 60%, transparent 82%, rgba(255, 255, 255, 0.3));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  padding: max(3px, calc(40 * (100cqw / 2336))); }
+.sheet .bn-followup .bnc { color: #e4f5ff; text-shadow: 0 0 8px rgba(150, 210, 255, 0.55); letter-spacing: 0.01em; }
+.sheet .bn-followup .bnc :is(b, strong, h4) { color: #a9dcff; text-shadow: 0 0 10px rgba(140, 205, 255, 0.8); }
+.sheet .bn-followup .bnc h4 { font: 600 1.6em/1.1 Caveat, cursive; margin: 0 0 0.3rem; }
+.sheet .bn-followup .bnc code.ic { background: rgba(200, 235, 255, 0.14); color: #dff3ff; border: 1px solid rgba(190, 230, 255, 0.5); text-shadow: none; }
+.sheet .bn-followup .bnc li::marker { color: #9fd6ff; content: "❄  "; }
+.sheet .bn-followup .bnc a { color: #bfe6ff; }
+[data-theme="light"] .sheet .bn-followup .bnc { color: #18466a; text-shadow: none; }
+[data-theme="light"] .sheet .bn-followup .bnc :is(b, strong, h4) { color: #1f6fa8; text-shadow: none; }
+[data-theme="light"] .sheet .bn-followup .bnc code.ic { color: #18466a; background: rgba(30, 110, 170, 0.08); }
+[data-theme="light"] .sheet .bn-followup .bnc a { color: #1b6aa6; }
+.sheet .bn-followup .bnc > .stack { --sc: #9fd6ff; }
+[data-theme="light"] .sheet .bn-followup .bnc > .stack { --sc: #1f6fa8; }
+.sheet .bn-followup.pic .bncap, [data-theme="light"] .sheet .bn-followup.pic .bncap { text-shadow: 0 1px 3px rgba(0, 8, 20, 0.95), 0 0 12px rgba(140, 205, 255, 0.85); }

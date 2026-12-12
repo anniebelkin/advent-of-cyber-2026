@@ -24,7 +24,7 @@ It is a plain static site — HTML, CSS, JavaScript, JSON and markdown. **No bui
 | **⚙ Settings** | **Performance** (animations on/off, writeup opening effects, 3D dreidel) and **The cabin** (lamp, fireplace, lights, snow) + Reset to defaults (keeps the room and the language). Music volume starts at 5% and sound effects at 30%. Settings are remembered in the browser. |
 | **?** | Pinned to the cabin's right edge. Shows what can be clicked, right next to each thing (desktop only). |
 | **Hover notes** | On desktop, hovering an ornament, candle, the dreidel, lantern, fireplace, window or cat names it in a quiet line above the scroll bar (after the first *drag* hint has gone). Side rooms show just their name. In Hebrew the line reads right-to-left with the English room names kept in one piece. |
-| **Writeups** | Open in a sheet over the cabin, in Noto Sans (Noto Sans Hebrew for Hebrew). Fixed structure: centered title and divider → **Overview** (difficulty, team, content-type icons and tags from `rooms.json`, the text and TL;DR, then the walkthrough video if the room has one — it loads only when you press play) → **Writeup**, with an **Answers only** checkbox (only the room questions and their answers; unchecked shows everything) → **Wrap-up**. The ☰ button in the writeup bar jumps to any section or part. Inside: room / exercise / extra questions with folded answers and hints revealed one at a time, swipeable card stacks (nestable), personal notes, smart tables (shrunk to fit, click to expand), images (click for full size), and videos that quiet the cabin while playing and, with **Dim while playing** on (a switch under every video, remembered), glide to the middle, dim the page around them (with a ✕ to stop) and hold the scrolling until they pause. A click outside a playing video, or Escape, pauses it; pressing play again — even after closing the writeup — carries on from where it stopped. **From the start** under a video replays it from 0:00. In Hebrew, YouTube videos load with the Hebrew player and Hebrew captions (the video's own Hebrew track, when it has one). Answers and code are always left-to-right, even in Hebrew. |
+| **Writeups** | Open in a sheet over the cabin, in Noto Sans (Noto Sans Hebrew for Hebrew). Fixed structure: centered title and divider → **Overview** (difficulty, team, content-type icons and tags from `rooms.json`, the text and TL;DR, then the walkthrough video if the room has one — it loads only when you press play) → **Writeup**, with an **Answers only** checkbox on its title line (only the room questions and their answers; unchecked shows everything) → **Wrap-up**. The ☰ button in the writeup bar jumps to any section or part. Inside: questions (with an optional title) with folded answers and hints revealed one at a time, swipeable card stacks (nestable), framed notes (cheat sheet, easter eggs, follow-up), smart tables (shrunk to fit, click to expand), images (click for full size), and videos that quiet the cabin while playing and, with **Dim while playing** on (a switch under every video, off at first, remembered), glide to the middle, dim the page around them (with a ✕ to stop) and hold the scrolling until they pause. A click outside a playing video, or Escape, pauses it; pressing play again — even after closing the writeup — carries on from where it stopped. **From the start** under a video replays it from 0:00. In Hebrew, YouTube videos load with the Hebrew player and Hebrew captions (the video's own Hebrew track, when it has one). Answers and code are always left-to-right, even in Hebrew. |
 | **Very wide screens** | When the screen is wider than the cabin picture, the cabin stays fixed in the middle between snowy log walls and a carved window frame (decoration only – no buttons there, and the writeup effects stay inside the cabin). On narrower screens the cabin scrolls and nothing outside it is shown. While the window is resized the waiting screen covers the page and fades out a second after you stop. |
 
 On touch screens the first tap *previews* (the same as hovering) and a second tap opens.
@@ -35,7 +35,7 @@ Links out to a room ask first: a writeup's **Open room ↗** button shows a smal
 Everything about rooms lives in [`content/`](content/README.md):
 
 * `content/rooms.json` – the list of rooms (`aoc[i]` = easy room *i*, `hard[i]` = hard room *i+1*), each with a title and the TryHackMe `link`.
-* `content/writeups/aoc-00.md … aoc-24.md`, `hard-01.md … hard-10.md` – one markdown file per writeup. Add `.he.md` for a Hebrew version (the writeup follows the page language; if a writeup only exists in one language, that one is shown).
+* `content/writeups/aoc-00.md … aoc-24.md`, `hard-01.md … hard-10.md` – one markdown file per writeup (plus `tutorial.md`, the readers' guide). Add `.he.md` for a Hebrew version (the writeup follows the page language; if a writeup only exists in one language, that one is shown).
 
 The state of every ornament/candle is worked out from those files:
 
@@ -46,21 +46,32 @@ The state of every ornament/candle is worked out from those files:
 | set | exists | **published** — opens the writeup |
 
 So publishing a writeup = set the room's link in `rooms.json` + drop the `.md` file in `content/writeups/`. The counters in the text box update by themselves.
-Room details (difficulty, team, content type, tags, video) are optional fields in `rooms.json`. The writeup itself is markdown with an `# Overview` / `# Writeup` / `# Wrap-up` structure plus questions, hints, card stacks, notes, images (in `content/img/`), tables and videos. [`content/writeups/aoc-00.md`](content/writeups/aoc-00.md) is the template that shows every element, and [`content/README.md`](content/README.md) is the full guide.
+Room details (difficulty, team, content type, tags, video) are optional fields in `rooms.json`. The writeup itself is markdown with an `# Overview` / `# Writeup` / `# Wrap-up` structure plus questions, hints, card stacks, notes, images (in `content/img/`), tables and videos. [`content/writeups/tutorial.md`](content/writeups/tutorial.md) is the readers' guide (opened from the legend's **Ready** ornament, or from its **Ready** candle in the hard writeups' design) and doubles as the template that shows every element; its room details are the `guide` entry in `rooms.json`. Framed-note borders live in `content/img/borders/`, and [`content/README.md`](content/README.md) is the full guide.
 
-**Flags are hidden until 2027.** Answers containing `THM{…}` are shown on the site as `THM{*****}` while the visitor's clock says 2026 (hovering one explains why); from 01.01.2027 they show in full by themselves. The markdown files always keep the full flags.
+**Flags are hidden until 2027.** Answers containing `THM{…}` are shown on the site with every character but `_`, `-` and `.` starred (`THM{this_is_a_flag}` → `THM{****_**_*_****}`) while the visitor's clock says 2026 (hovering one explains why); from 01.01.2027 they show in full by themselves. The markdown files always keep the full flags.
 
 ## Project layout
 
 ```
 index.html            page markup + loading screen
-css/style.css         all styles
-js/content.js         loads content/rooms.json and the writeups, then starts the app
-js/markdown.js        small, safe (HTML-escaping) markdown renderer
+css/                  styles, linked in this order (later files may override earlier ones):
+  base.css              colors, fonts, focus rings, the waiting screen, "animations off"
+  scene.css             the painted cabin: tree lights, ornaments, candles, fire, window, cat, dreidel, lantern
+  intro.css             the text box: title, intro, socials, Discord card, the legend
+  controls.css          music player, Settings and Music & sound panels, flags, scroll cues, tooltips
+  layout.css            around the cabin: snowy walls on wide screens, small screens, phones
+  writeup.css           the writeup sheet: box, top bar, jump menu, hard rooms' gold design, code
+  writeup-content.css   inside a writeup: headings, questions, card stacks, tables, images, videos, :::legend
+  notes.css             framed notes (:::tip, :::eggs, :::followup)
+js/content.js         loads content/rooms.json and the writeups, then the scripts below, in order
 js/i18n.js            every interface text in English and Hebrew (edit texts or add a language here)
+js/markdown.js        small, safe (HTML-escaping) markdown renderer
+js/app/               the cabin, split by topic (core, sound, state, snow, tooltips, writeup-*, open-fx,
+                      dreidel, panels, cabin, scroll, fit, start); js/app/core.js lists what each file holds.
+                      Plain scripts sharing their top-level names: a file may use at load time only what
+                      earlier files define; loops and timers start in start.js
 js/loader.js          the waiting screen
 js/vendor/three.min.js three.js r128 (MIT), bundled so no third-party script is loaded
-js/app.js             the cabin: scene, effects, sound, settings, writeup modal
 content/              rooms.json + writeups/*.md + img/ (writeup images, dividers)  (+ README)
 img/                  painted plates (night/light), cat, fireplace, dreidel, tree
 snd/                  music and sound effects
@@ -95,7 +106,7 @@ That is exactly what GitHub Pages will serve, since there is no build step — p
 All paths are relative, so it works from a sub-folder URL like that and on a custom domain.
 The social icons in the text box (GitHub, TryHackMe, LinkedIn) are links in `index.html`; Discord is not a link — hovering or tapping it shows the username with a copy button.
 To add a writeup later, commit the new `.md` file and the `rooms.json` change.
-After changing **code** (CSS or JS), raise the version in `index.html` (`?v=2` → `?v=3` on `style.css`, `loader.js` and `content.js`; the other scripts take it from `content.js`) so browsers fetch the new files instead of cached ones. Writeups and `rooms.json` don't need this.
+After changing **code** (CSS or JS), raise the version in `index.html` (`?v=2` → `?v=3` on every `css/` link, `loader.js` and `content.js`; the other scripts take it from `content.js`) so browsers fetch the new files instead of cached ones. Writeups and `rooms.json` don't need this.
 
 The page needs internet only for the web fonts (Google Fonts); without them it falls back to system fonts. three.js is bundled in `js/vendor/`, so there is no third-party script.
 

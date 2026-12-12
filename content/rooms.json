@@ -1,25 +1,21 @@
 {
   "event": "https://tryhackme.com/adventofcyber26",
+  "guide": {
+    "title": "How to read the writeups",
+    "he": "איך לקרוא את המדריכים",
+    "difficulty": "info",
+    "tags": ["guide", "start-here"],
+    "video": "https://www.youtube.com/watch?v=Qn8iqwktwrk"
+  },
   "aoc": [
     {
       "title": "Snow Trail",
       "link": "https://tryhackme.com/room/snowtrail",
-      "difficulty": "easy",
-      "team": "red",
-      "content": [
-        "website",
-        "vm",
-        "file",
-        "network",
-        "cloud",
-        "agent"
-      ],
-      "tags": [
-        "template",
-        "demo",
-        "all-elements"
-      ],
-      "video": "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+      "difficulty": "info",
+      "team": "blue",
+      "content": ["website"],
+      "tags": ["Evidence Handling"],
+      "video": "https://www.youtube.com/watch?v=XYDW-lWfsW4"
     },
     {
       "title": "Who's Home?",
@@ -95,30 +91,30 @@
     },
     {
       "title": "Next Door Neighbour",
-      "link": "",
+      "link": "https://tryhackme.com/room/idor-aoc2026-n8fbmwsa5v",
       "difficulty": "easy",
       "team": "",
-      "content": [],
-      "tags": [],
-      "video": ""
+      "content": ["vm"],
+      "tags": ["Web", "IDOR"],
+      "video": "https://www.youtube.com/watch?v=XHtR67Cywmg"
     },
     {
       "title": "Let Myself In",
-      "link": "",
+      "link": "https://tryhackme.com/room/sqli-aoc2026-doaxahxvpp",
       "difficulty": "easy",
-      "team": "",
-      "content": [],
-      "tags": [],
-      "video": ""
+      "team": "purple",
+      "content": ["website"],
+      "tags": ["Web", "SQLi"],
+      "video": "https://www.youtube.com/watch?v=3MGOYwiQnTs"
     },
     {
       "title": "Say the Magic Words",
-      "link": "",
+      "link": "https://tryhackme.com/room/promptinjection-aoc2026-t66h53dwa0",
       "difficulty": "easy",
       "team": "",
-      "content": [],
-      "tags": [],
-      "video": ""
+      "content": ["agent"],
+      "tags": ["AI", "Prompt Injection"],
+      "video": "https://www.youtube.com/watch?v=hhOvGjuLoPo"
     },
     {
       "title": "Last Cookie Standing",
@@ -126,7 +122,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["Web", "Race Condition"],
       "video": ""
     },
     {
@@ -135,7 +131,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["SOC Fundamentals"],
       "video": ""
     },
     {
@@ -144,7 +140,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["Malware"],
       "video": ""
     },
     {
@@ -153,7 +149,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["Network", "Traffic Analysis"],
       "video": ""
     },
     {
@@ -162,7 +158,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["Log Analysis"],
       "video": ""
     },
     {
@@ -170,7 +166,7 @@
       "link": "",
       "difficulty": "easy",
       "team": "",
-      "content": [],
+      "content": ["Forensics", "Digital Forensics"],
       "tags": [],
       "video": ""
     },
@@ -180,7 +176,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["Living Off the Land"],
       "video": ""
     },
     {
@@ -189,7 +185,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["Offensive Fundamentals"],
       "video": ""
     },
     {
@@ -198,7 +194,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["Enumeration", "Nmap"],
       "video": ""
     },
     {
@@ -207,7 +203,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["Privilege Escalation"],
       "video": ""
     },
     {
@@ -216,7 +212,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["AI", "Prompt Injection", "Indirect Prompt Injection"],
       "video": ""
     },
     {
@@ -224,8 +220,8 @@
       "link": "",
       "difficulty": "easy",
       "team": "",
-      "content": [],
-      "tags": [],
+      "content": ["cloud"],
+      "tags": ["Cloud", "AWS"],
       "video": ""
     },
     {
@@ -234,7 +230,7 @@
       "difficulty": "easy",
       "team": "",
       "content": [],
-      "tags": [],
+      "tags": ["Capstone"],
       "video": ""
     }
   ],
@@ -267,21 +263,21 @@
       "video": ""
     },
     {
-      "title": "Challenge 4",
-      "link": "",
-      "difficulty": "hard",
-      "team": "",
-      "content": [],
-      "tags": [],
+      "title": "SQ4: Hand-Me-Down",
+      "link": "https://tryhackme.com/room/sq4-hand-me-down-t18",
+      "difficulty": "medium",
+      "team": "blue",
+      "content": ["vm"],
+      "tags": ["Reverse Engineering", "Windows"],
       "video": ""
     },
     {
-      "title": "Challenge 5",
-      "link": "",
+      "title": "SQ5: Silent Night",
+      "link": "https://tryhackme.com/room/sq5-silent-night-h2rt6drm",
       "difficulty": "hard",
-      "team": "",
-      "content": [],
-      "tags": [],
+      "team": "blue",
+      "content": ["vm"],
+      "tags": ["Forensics"],
       "video": ""
     },
     {

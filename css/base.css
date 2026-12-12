@@ -1,0 +1,58 @@
+/* ====================================================================================================
+   the page: colors, fonts, the box model, focus rings, the waiting screen and "animations off"
+   ==================================================================================================== */
+:root {
+  --ink: #eaf2ff;
+  --mut: #9fb0d4;
+  --acc: #ffd36b;
+  --panel: rgba(12, 18, 40, 0.95);
+  --line: rgba(255, 255, 255, 0.16);
+  --glow: 1.25;
+  --k: 0;
+}
+:root[data-theme="light"] {
+  --ink: #3a2412;
+  --mut: #7a5a3c;
+  --acc: #b0451f;
+  --panel: rgba(255, 246, 230, 0.97);
+  --line: rgba(80, 40, 10, 0.22);
+}
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #07080c;
+}
+body {
+  font:
+    400 16px/1.6 Fraunces,
+    Georgia,
+    serif;
+  color: #eaf2ff;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -6%;
+  background: url(../img/dark.jpg) center/cover;
+  filter: blur(34px) brightness(0.5);
+  z-index: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* "animations off": the same calm look as prefers-reduced-motion */
+body.noanim *,
+body.noanim *::before,
+body.noanim *::after {
+  animation: none !important;
+}
