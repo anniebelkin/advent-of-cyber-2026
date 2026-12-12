@@ -5,6 +5,7 @@
   --ink: #eaf2ff;
   --mut: #9fb0d4;
   --acc: #ffd36b;
+  --gold-ink: #ffd9a0; /* one warm gold for text and icons on the dark chrome (--acc, brighter, marks states and focus) */
   --panel: rgba(12, 18, 40, 0.95);
   --line: rgba(255, 255, 255, 0.16);
   --glow: 1.25;
@@ -13,7 +14,7 @@
 :root[data-theme="light"] {
   --ink: #3a2412;
   --mut: #7a5a3c;
-  --acc: #b0451f;
+  --acc: #9c3a17;
   --panel: rgba(255, 246, 230, 0.97);
   --line: rgba(80, 40, 10, 0.22);
 }

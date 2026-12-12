@@ -136,7 +136,7 @@ textarea,
 }
 .top a.tbtn {
   border: 1px solid rgba(217, 184, 92, 0.6);
-  color: #ffd9a0;
+  color: var(--gold-ink);
   border-radius: 99px;
   text-decoration: none;
   white-space: nowrap;
@@ -463,7 +463,7 @@ html:not([data-theme="light"]) .hard h2, [data-theme="dark"] .hard h2 { backgrou
 #wtocm button.l1 { font-weight: 700; }
 #wtocm button.l2 { padding-inline-start: 1.6rem; opacity: 0.85; font-size: 0.86rem; }
 #wtocm button:hover, #wtocm button:focus-visible { background: rgba(217, 184, 92, 0.16); opacity: 1; }
-#wtocm button.here { color: #ffd98a; box-shadow: inset 3px 0 0 #d9b85c; }
+#wtocm button.here { color: var(--gold-ink); box-shadow: inset 3px 0 0 #d9b85c; }
 .sheet[dir="rtl"] #wtocm button.here { box-shadow: inset -3px 0 0 #d9b85c; }
 [data-theme="light"] #wtocm button.here { color: #8a5a08; }
 @media (prefers-reduced-motion: reduce) { #wtocm { animation: none; } }
@@ -492,9 +492,9 @@ html:not([data-theme="light"]) .hard h2, [data-theme="dark"] .hard h2 { backgrou
 .sheet a:hover { text-decoration-thickness: 2px; }
 [data-theme="light"] .sheet a { color: #1d64c8; }
 .sheet a:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; border-radius: 3px; }
-[data-theme="light"] .sheet a:focus-visible { outline-color: #b0451f; }
+[data-theme="light"] .sheet a:focus-visible { outline-color: #9c3a17; }
 /* the top bar's round buttons answer the pointer like the "Open room" link next to them */
 .top button:not(.flag) { transition: background-color 0.15s, border-color 0.15s; }
 .top button:not(.flag):not(.dis):hover, #wtoc[aria-expanded="true"] { background: rgba(217, 184, 92, 0.16); border-color: rgba(217, 184, 92, 0.6); }
 [data-theme="light"] .top button:not(.flag):not(.dis):hover, [data-theme="light"] #wtoc[aria-expanded="true"] { background: rgba(176, 69, 31, 0.1); border-color: rgba(176, 69, 31, 0.45); }
-[data-theme="light"] .sheet :is(button, summary, input):focus-visible { outline-color: #b0451f; }
+[data-theme="light"] .sheet :is(button, summary, input):focus-visible { outline-color: #9c3a17; }
