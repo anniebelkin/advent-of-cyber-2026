@@ -51,6 +51,35 @@ document.addEventListener("keydown", (e) => {
   }
 }, true);
 
+/* where the reader is in the open writeup, so a change of language keeps the place: the folding section at the top of
+   the view (counted in page order, the same in both languages), how far into it, and which sections are folded */
+const SECS = "details.msec, details.sec";
+function wuPlace() {
+  const sb = $("sheet").querySelector(".sbody");
+  if (!sb || !sb.scrollTop) return null;
+  const line = sb.querySelector(".top").getBoundingClientRect().bottom,
+    secs = [...sb.querySelectorAll(SECS)];
+  let k = -1;
+  secs.forEach((d, i) => d.getClientRects().length && d.getBoundingClientRect().top <= line && (k = i));
+  const r = k < 0 ? null : secs[k].getBoundingClientRect();
+  return { top: sb.scrollTop, n: secs.length, open: secs.map((d) => d.open), k, f: r ? (line - r.top) / Math.max(1, r.height) : 0 };
+}
+function wuGoPlace(p) {
+  const sb = $("sheet").querySelector(".sbody"),
+    secs = [...sb.querySelectorAll(SECS)];
+  if (secs.length != p.n || p.k < 0) return void (sb.scrollTop = p.top); // not the same outline: keep the same distance at least
+  secs.forEach((d, i) => (d.open = p.open[i]));
+  const d = secs[p.k],
+    put = () => (sb.scrollTop += d.getBoundingClientRect().top + p.f * d.getBoundingClientRect().height - sb.querySelector(".top").getBoundingClientRect().bottom);
+  put();
+  /* pictures above may still be loading and push the text down: hold the place until the reader scrolls */
+  let hold = true;
+  const quit = () => (hold = false);
+  ["wheel", "pointerdown", "touchstart", "keydown"].forEach((ev) => sb.addEventListener(ev, quit, { once: true, passive: true }));
+  sb.addEventListener("load", () => hold && put(), true);
+  setTimeout(quit, 3000);
+}
+
 /* writeup */
 let cur = 0,
   opener,
@@ -58,7 +87,8 @@ let cur = 0,
 /* opens the writeup (markdown from content/writeups) of easy room i, or of hard room i when hd is true; it follows the page language.
    i == "guide" opens the reader's guide (content/writeups/tutorial.md), from the legend's "Ready" ornament (hd: its candle). */
 function openW(i, _, hd, src) {
-  const wasOpen = $("modal").classList.contains("on");
+  const wasOpen = $("modal").classList.contains("on"),
+    place = wasOpen && i === cur && (hd === undefined || hd === curHard) ? wuPlace() : null; // the same writeup again (a new language)
   cur = i;
   if (hd !== undefined) curHard = hd;
   const guide = i == "guide",
@@ -89,7 +119,8 @@ function openW(i, _, hd, src) {
   document.body.classList.add("wopen");
   if (P.muteW) A.music.pause(), plrUI();
   if (openP) showPanel(openP);
-  $("cx").focus();
+  $("cx").focus({ preventScroll: !!place });
+  if (place) wuGoPlace(place);
   if (!wasOpen) openFx(src);
 }
 /* writeup top bar buttons (no inline handlers: the page runs under a strict Content-Security-Policy) */
