@@ -223,6 +223,7 @@ function wuInit(sheet) {
       dy = e.clientY - sw.y,
       st = sw.st;
     sw = null;
+    if (e.pointerType == "mouse" && String(getSelection()).trim()) return; // the mouse was selecting text, not swiping
     if (Math.abs(dx) < 45 || Math.abs(dx) < 1.5 * Math.abs(dy)) return;
     const rtl = getComputedStyle(st).direction == "rtl";
     stGo(st, (dx < 0) != rtl ? 1 : -1);

@@ -69,6 +69,18 @@ textarea,
   -webkit-user-select: text;
   user-select: text;
 }
+/* the writeup's text can be selected and copied (not its top bar, buttons and folding titles) */
+.sheet .sbody > :not(.top),
+.sheet .sbody > :not(.top) * {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+.sheet .sbody > :not(.top) :is(button, summary, .cnav, .qtag, .vbar) ,
+.sheet .sbody > :not(.top) :is(button, summary, .cnav, .qtag, .vbar) * {
+  -webkit-user-select: none;
+  user-select: none;
+}
 .cw {
   position: relative;
 }
