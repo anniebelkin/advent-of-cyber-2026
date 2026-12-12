@@ -821,3 +821,7 @@ body.noanim .arw { stroke-dashoffset: 0; }
 
 /* the lamp: no focus ring */
 #lamp:focus, #lamp:focus-visible { outline: none !important; }
+
+/* the window, the fog writing, the fireplace and the cat: a soft white ring when reached with the keyboard (as the ornaments and candles) */
+:is(#win, #wq, #fp, #cat) { border-radius: 14px; }
+:is(#win, #wq, #fp, #cat):focus-visible { outline: 2px solid rgba(255, 255, 255, 0.9); outline-offset: -3px; box-shadow: 0 0 18px 2px rgba(255, 255, 255, 0.35); }

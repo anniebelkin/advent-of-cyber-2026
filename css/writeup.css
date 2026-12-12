@@ -479,3 +479,22 @@ html:not([data-theme="light"]) .hard h2, [data-theme="dark"] .hard h2 { backgrou
 #modal.zoomed .sheet { --sheet-a: 88%; }
 #modal.zoomed .sheet.hard { --panel: rgba(12, 18, 40, 0.95); }
 [data-theme="light"] #modal.zoomed .sheet.hard { --panel: rgba(255, 246, 230, 0.97); }
+
+/* ---------- reading comfort and feedback in the writeup ---------- */
+/* code reads at the text's scale (not a fixed 13px next to ~18px text); long lines scroll inside the block */
+.sheet pre { font-size: max(13px, 0.8em); tab-size: 4; scrollbar-width: thin; }
+/* answers use the same code font as everything else; a long flag or answer wraps instead of pushing the page sideways */
+.sheet .cw code { font: max(13px, 0.85em)/1.5 "JetBrains Mono", monospace; overflow-wrap: anywhere; }
+/* tabbing through the writeup never leaves the focused thing under the sticky top bar */
+.sbody { scroll-padding-top: 4.5rem; scroll-padding-bottom: 1rem; }
+/* links: underlined a little below the text, and readable in light mode too (the dark-mode blue is too pale on cream) */
+.sheet a { text-underline-offset: 0.18em; }
+.sheet a:hover { text-decoration-thickness: 2px; }
+[data-theme="light"] .sheet a { color: #1d64c8; }
+.sheet a:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; border-radius: 3px; }
+[data-theme="light"] .sheet a:focus-visible { outline-color: #b0451f; }
+/* the top bar's round buttons answer the pointer like the "Open room" link next to them */
+.top button:not(.flag) { transition: background-color 0.15s, border-color 0.15s; }
+.top button:not(.flag):not(.dis):hover, #wtoc[aria-expanded="true"] { background: rgba(217, 184, 92, 0.16); border-color: rgba(217, 184, 92, 0.6); }
+[data-theme="light"] .top button:not(.flag):not(.dis):hover, [data-theme="light"] #wtoc[aria-expanded="true"] { background: rgba(176, 69, 31, 0.1); border-color: rgba(176, 69, 31, 0.45); }
+[data-theme="light"] .sheet :is(button, summary, input):focus-visible { outline-color: #b0451f; }

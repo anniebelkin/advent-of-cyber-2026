@@ -158,6 +158,7 @@ document.addEventListener("keydown", (e) => e.key == "Escape" && lbClose() && e.
 
 /* everything the writeup needs once its HTML is in place */
 function wuInit(sheet) {
+  sheet.querySelectorAll(".cpy").forEach((b) => (b.title = T("copy"), b.setAttribute("aria-label", T("copy")))); // the copy buttons speak the page language
   sheet.querySelectorAll(".hbtn").forEach(hintLabel);
   sheet.querySelectorAll(".stack").forEach((st) => stShow(st, 0, true));
   wuFilter(sheet);

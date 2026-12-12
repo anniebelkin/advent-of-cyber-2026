@@ -694,3 +694,7 @@ html[data-lang="he"] #hov { font-family: Heebo, sans-serif; font-style: normal; 
 html[data-lang="he"] #ltip { font-family: Heebo, system-ui, sans-serif; direction: rtl; }
 @media (pointer: coarse) { #ltip { display: none; } }
 #ltip.wide { white-space: normal; width: max-content; max-width: min(320px, 90vw); text-align: center; line-height: 1.4; }
+
+/* ---------- pressed: every button gives a quick "push" under the finger or mouse (scale, so it adds to any transform) ---------- */
+:is(#pbtn, #hbtn, #plr button, .snav.on, .spanel :is(.pi, .pbtn), .flag, #lbox .lbx, #vdim .vdx, .cpy,
+  .sheet :is(.top button:not(.dis), .hbtn, .cnav button:not(:disabled), .xbtn, .vdt)):active { scale: 0.93; }

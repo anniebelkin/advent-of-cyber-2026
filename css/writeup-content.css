@@ -145,8 +145,8 @@
 [data-theme="light"] .sheet .stack[data-depth="2"], [data-theme="light"] .sheet .stack[data-depth="4"] { --sc: #1d64c8; }
 [data-theme="light"] .sheet .stack[data-depth="3"], [data-theme="light"] .sheet .stack[data-depth="5"] { --sc: #7a3fc4; }
 [data-theme="light"] .sheet .stack.hints { --sc: #b0451f; background: rgba(217, 160, 40, 0.08); }
-.sheet .sv { overflow: hidden; transition: height 0.3s ease; touch-action: pan-y; }
-.sheet .st { display: flex; align-items: flex-start; transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1); }
+.sheet .sv { overflow: hidden; transition: height 0.25s ease; touch-action: pan-y; }
+.sheet .st { display: flex; align-items: flex-start; transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
 .sheet .card { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 0.55rem 1rem 0.3rem; }
 .sheet .card > :first-child { margin-top: 0.3rem; }
 .sheet .card > :last-child { margin-bottom: 0.4rem; }
