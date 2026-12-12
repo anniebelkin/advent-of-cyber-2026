@@ -281,3 +281,16 @@
   .sheet ul.kv { grid-template-columns: 1fr; }
   .sheet ul.kv .kk { border-bottom: 0; padding-bottom: 0; }
 }
+
+/* =====================================================================================================
+   one pattern for every control — rest: fully visible (no ghost buttons for real actions), quieter color only;
+   hover / focus: brighter + gold; pressed: a quick push (controls.css); disabled: faded to .45 with a no-entry cursor
+   ===================================================================================================== */
+.sheet .vdt { opacity: 1; color: var(--mut); }
+.sheet .vdt:hover { color: var(--ink); background-color: rgba(217, 184, 92, 0.1); }
+.sheet .vrs { color: var(--ink); } /* "From the start" is an action, not a switch that is off */
+.cpy { opacity: 1; color: var(--mut); }
+.cpy:not(.ok):is(:hover, :focus-visible) { color: var(--ink); } /* the green tick of "copied" stays green under the pointer */
+.cpy:focus-visible, #plr button:focus-visible, .top a.tbtn:focus-visible { outline: 2px solid #ffd36b; outline-offset: 2px; }
+[data-theme="light"] :is(.cpy, .top a.tbtn):focus-visible { outline-color: #b0451f; }
+.sheet .cnav button:disabled, #wmu.dis, .spanel .sw.dis, .sheet .wck.off { opacity: 0.45; cursor: not-allowed; }
