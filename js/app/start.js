@@ -43,3 +43,9 @@ if (SMALL()) {
     if (peeks == 1) st = setTimeout(peek, 350);
   }, { passive: true });
 }
+/* the Rooms button glows a few times at the start, while the lamp hint shows, so the plain way to every writeup is seen at once */
+setTimeout(() => {
+  if (document.body.classList.contains("wopen") || openP == "rpanel") return;
+  $("rbtn").classList.add("hint");
+  setTimeout(() => $("rbtn").classList.remove("hint"), 5600);
+}, 1500);
