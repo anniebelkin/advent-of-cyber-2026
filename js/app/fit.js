@@ -200,6 +200,19 @@ document.documentElement.addEventListener("pointerleave", (e) => {
   /* coming back to this tab, browsers can report a size change (toolbars, a window resized meanwhile): that is no reason to cover the cabin */
   let back = 0;
   document.addEventListener("visibilitychange", () => (back = document.hidden ? Infinity : Date.now() + 1500));
+  /* a video going full screen and back resizes the page too: no cover. The resize comes just before this event (same frame,
+     before anything is painted), so the cover it raised is taken down here, and the settling resizes after it are ignored */
+  const fsChange = () => {
+    back = Date.now() + 1500;
+    if (!ld.dataset.rz || ld.classList.contains("tiny")) return;
+    clearTimeout(t);
+    delete ld.dataset.rz;
+    ld.style.transition = "none";
+    ld.classList.add("out");
+    void ld.offsetWidth;
+    ld.style.transition = "";
+  };
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => document.addEventListener(ev, fsChange));
   addEventListener(
     "resize",
     () => {
