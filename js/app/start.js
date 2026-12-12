@@ -30,10 +30,14 @@ if (SMALL() && window.IntersectionObserver) {
   try {
     seen = JSON.parse(sessionStorage.getItem("cabin.pk") || "{}");
   } catch (e) {}
+  let fading = 0; // body.pkf slows the glows' fades while one is shown
   const glow = (id) => {
     const els = id == "cg" ? [...document.querySelectorAll("#cg .cdl.pub")] : [$(id)];
+    fading++;
+    document.body.classList.add("pkf");
     els.forEach((e) => e.classList.add("pk"));
-    setTimeout(() => els.forEach((e) => e.classList.remove("pk")), 2600);
+    setTimeout(() => els.forEach((e) => e.classList.remove("pk")), 3000);
+    setTimeout(() => --fading || document.body.classList.remove("pkf"), 4300);
   };
   const io = new IntersectionObserver(
     (es) =>
