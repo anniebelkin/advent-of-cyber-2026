@@ -148,7 +148,7 @@ function closeW() {
   vidSet(null);
   lbClose();
   const fin = () => {
-    m.classList.remove("on");
+    m.classList.remove("on", "zoomed");
     document.body.classList.remove("wopen");
     if (P.muteW) playSync();
     closing = false;

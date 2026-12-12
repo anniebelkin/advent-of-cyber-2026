@@ -392,6 +392,7 @@ const FX = {
       b = st.getBoundingClientRect(),
       small = SMALL();
     if (!small) {
+      m.classList.add("zoomed"); // the cabin behind is zoomed and blurred: the writeup may stay more see-through (css/writeup.css)
       st.style.transformOrigin = `${o.x - b.left}px ${o.y - b.top}px`;
       if (stageAnim) stageAnim.cancel();
       st.style.willChange = "transform, filter"; // own GPU layer for the zoom

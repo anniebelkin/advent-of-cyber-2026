@@ -188,7 +188,7 @@ input:focus-visible,
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  background: color-mix(in srgb, var(--panel) var(--sheet-a, 88%), transparent);
   color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 18px;
@@ -467,3 +467,15 @@ html:not([data-theme="light"]) .hard h2, [data-theme="dark"] .hard h2 { backgrou
 .sheet[dir="rtl"] #wtocm button.here { box-shadow: inset -3px 0 0 #d9b85c; }
 [data-theme="light"] #wtocm button.here { color: #8a5a08; }
 @media (prefers-reduced-motion: reduce) { #wtocm { animation: none; } }
+
+/* the writeup is less see-through over a sharp cabin; only after the zoom-in (the cabin behind blurred: #modal.zoomed,
+   set by js/app/open-fx.js) does it let more through. No zoom: animations or effects off, small screens. */
+.sheet { --sheet-a: 96%; }
+.sheet.hard { --panel: rgba(12, 18, 40, 0.98); }
+[data-theme="light"] .sheet.hard { --panel: rgba(255, 246, 230, 0.99); }
+/* no zoom: the cabin behind stays sharp, so the writeup blurs it itself (like the zoom does), on top of being more solid */
+#modal:not(.zoomed) .sheet { -webkit-backdrop-filter: blur(10px) brightness(0.85); backdrop-filter: blur(10px) brightness(0.85); }
+[data-theme="light"] #modal:not(.zoomed) .sheet { -webkit-backdrop-filter: blur(10px) brightness(1.1); backdrop-filter: blur(10px) brightness(1.1); }
+#modal.zoomed .sheet { --sheet-a: 88%; }
+#modal.zoomed .sheet.hard { --panel: rgba(12, 18, 40, 0.95); }
+[data-theme="light"] #modal.zoomed .sheet.hard { --panel: rgba(255, 246, 230, 0.97); }
