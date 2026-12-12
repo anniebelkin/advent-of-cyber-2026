@@ -8,7 +8,8 @@
  *   - item / 1. item    lists             ```code```        code block with a copy button
  *   - `cmd` what it does   (every item like this) → two columns: commands | what they do
  *   **bold** *italic* `code` [text](url)
- *   ![alt](path)        image; a path without http or / is read from content/img/; add {fit} after it to turn off click-to-zoom
+ *   ![alt](path)        image; a path without http or / is read from content/img/; after it, {fit} turns off click-to-zoom
+ *                       and {300} / {300px} / {50%} sets its width ({fit 300} both); a smaller image still opens full size on click
  *   @video <url>        YouTube / Vimeo / .mp4
  *   {diff:easy} {team:red} {icon:vm} {tag:web}   the same chips the Overview shows (drawn by js/app/writeup-build.js through MD.chip)
  *   {ui:menu|theme|sound|lang|open|close|dim|restart}   the writeup's own buttons, as small icons
@@ -32,14 +33,21 @@ const MD = (() => {
   const COPY =
     '<button class="cpy" type="button" aria-label="Copy" title="Copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg></button>';
 
+  /* an image: ![alt](path) with an optional {…} after it: fit (never opens full size) and/or a width, 300 / 300px / 50% */
+  const IOPT = String.raw`\{(?:fit|\d{1,4}(?:px|%)?)(?:\s+(?:fit|\d{1,4}(?:px|%)?))?\}`,
+    IMG = new RegExp(String.raw`!\[([^\]]*)\]\(([^)\s]+)\)(${IOPT})?`, "g"),
+    IMG1 = new RegExp(String.raw`^!\[[^\]]*\]\([^)\s]+\)(${IOPT})?\s*$`), // a line that is just one image
+    IMGS = new RegExp(String.raw`^(\s*!\[[^\]]*\]\([^)]+\)(${IOPT})?)+\s*$`); // a line of images only
+
   function inline(text) {
     const keep = [];
     let s = esc(text).replace(/`([^`]+)`/g, (_, c) => `\u0000${keep.push(`<code class="ic">${c}</code>`) - 1}\u0000`);
     s = s
-      .replace(
-        /!\[([^\]]*)\]\(([^)\s]+)\)(\{fit\})?/g,
-        (_, a, u, fit) => `<img class="wimg" src="${imgSrc(u)}" alt="${a}" loading="lazy"${fit ? " data-fit" : ""}>`,
-      )
+      .replace(IMG, (_, a, u, o = "") => {
+        const w = o.match(/(\d{1,4})(px|%)?/),
+          size = w ? ` style="width:${Math.min(+w[1], w[2] == "%" ? 100 : 2000)}${w[2] || "px"};max-width:100%" data-w` : "";
+        return `<img class="wimg" src="${imgSrc(u)}" alt="${a}" loading="lazy"${/fit/.test(o) ? " data-fit" : ""}${size}>`;
+      })
       .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${safe(u)}" target="_blank" rel="noopener noreferrer">${t}</a>`)
       .replace(/\{(diff|team|icon|tag|ui):([\w-]+)\}/g, (m, k, v) => (api.chip && api.chip(k, k == "tag" ? v : v.toLowerCase())) || m)
       .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
@@ -182,7 +190,7 @@ const MD = (() => {
   function bnote(kind, args, body, inner, K) {
     const m = args.match(/^(\d{2,4})(px|%)?$/),
       w = m ? ` style="--bw:${Math.min(+m[1], m[2] == "%" ? 100 : 2000)}${m[2] || "px"}"` : "",
-      isImg = (l) => /^!\[[^\]]*\]\([^)\s]+\)(\{fit\})?\s*$/.test(l.trim()),
+      isImg = (l) => IMG1.test(l.trim()),
       imgs = body.filter(isImg),
       pic = imgs.length == 1, // one image: a picture frame; any other lines go over the picture as a caption
       rest = body.filter((l) => !isImg(l)),
@@ -300,7 +308,7 @@ const MD = (() => {
           return m ? `<li><span class="kk">${inline(m[1])}</span><span class="kd">${inline(m[2])}</span></li>` : `<li>${inline(t)}</li>`;
         });
         out.push(`<${ord ? "ol" : "ul"} class="ml${kv ? " kv" : ""}"${K("notes")}>${lis.join("")}</${ord ? "ol" : "ul"}>`);
-      } else if (/^(\s*!\[[^\]]*\]\([^)]+\)(\{fit\})?)+\s*$/.test(l)) {
+      } else if (IMGS.test(l)) {
         const row = (l.match(/!\[/g) || []).length > 1; // several images on one line: side by side
         out.push(`<figure class="mf${row ? " mrow" : ""}"${K("notes")}>${inline(l.trim())}</figure>`);
         i++;

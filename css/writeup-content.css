@@ -269,6 +269,7 @@
 /* several images on one line ("![a](x) ![b](y)"): side by side, shrunk to fit */
 .sheet figure.mf.mrow { display: flex; gap: 0.8rem; justify-content: center; align-items: flex-start; }
 .sheet figure.mf.mrow img { flex: 1 1 0; min-width: 0; width: 100%; height: auto; margin: 0; }
+.sheet figure.mf.mrow img[data-w] { flex: 0 1 auto; } /* a width given in the markdown ({300}, {50%}) is kept, side by side too */
 
 /* cheat-sheet lists (every item "`command` what it does"): two columns, no table head — commands on the left, what they do on the right */
 .sheet ul.kv { display: grid; grid-template-columns: max-content 1fr; column-gap: 1.1rem; list-style: none; padding: 0; margin: 0.6rem 0; text-align: start; }

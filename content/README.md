@@ -70,6 +70,7 @@ Summary, loose notes, follow-up rooms…
 | Cheat-sheet list | a list where **every** item is ``- `command` what it does`` → two columns (commands, then what they do), no table head |
 | Images side by side | several images on one line: `![a](x.webp) ![b](y.webp)` — shrunk to fit the width |
 | Image that never opens | `![alt](aoc-02/terminal.webp){fit}` |
+| Smaller image | `![alt](aoc-02/terminal.webp){300}` (pixels) or `{50%}` (of the writeup's width); centered, and still opens full size on click. With `fit`: `{fit 300}` |
 | Video | `@video https://youtu.be/…` (YouTube, Vimeo or .mp4). While it plays the cabin goes quiet; with *Dim while playing* on (a switch under the video) it moves to the middle, the page around it dims and scrolling waits until it pauses. |
 | Room question | `:::question` … `:::` — a question needed to finish the room (the ones **Answers only** keeps) |
 | Other question | `:::question extra` … `:::` (or `exercise` / `other` / `bonus`) — any other question; looks the same |
