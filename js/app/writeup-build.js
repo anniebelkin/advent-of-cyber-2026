@@ -1,4 +1,9 @@
 /* opening rooms, the writeup's icons and its layout (Overview, Writeup, Wrap-up) */
+/* a room's title in language lg; a side room's "SQ2: " prefix goes, as "Side room 2" already says it */
+const roomTitle = (room, lg, hard) => {
+  const t = (lg == "he" && room.he) || room.title;
+  return hard ? t.replace(/^SQ\s*\d+\s*[:\-–]\s*/i, "") : t;
+};
 function clickH(k, el) {
   if (H[k] == 2) SFX.glass();
   if (k == 9 && H[9] == 1 && dr && !dr.one) dr.one = performance.now();

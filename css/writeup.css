@@ -501,3 +501,16 @@ html:not([data-theme="light"]) .hard h2, [data-theme="dark"] .hard h2 { backgrou
 .top button:not(.flag):not(.dis):hover, #wtoc[aria-expanded="true"] { background: rgba(217, 184, 92, 0.16); border-color: rgba(217, 184, 92, 0.6); }
 [data-theme="light"] .top button:not(.flag):not(.dis):hover, [data-theme="light"] #wtoc[aria-expanded="true"] { background: rgba(176, 69, 31, 0.1); border-color: rgba(176, 69, 31, 0.45); }
 [data-theme="light"] .sheet :is(button, summary, input):focus-visible { outline-color: #9c3a17; }
+
+/* ---------- the hard rooms' title: solid gold in candlelight. No white outline or white halo (they made the letters look
+   hollow and grey), the font's own weight (700: a faked 800 smudged it), one warm glow ---------- */
+html .sheet.hard h2 {
+  font-weight: 700 !important;
+  -webkit-text-stroke: 0 !important;
+  background-image: linear-gradient(90deg, #ffe7a0, #f0c35a 30%, #ffefb8 50%, #e8b448 70%, #ffe7a0);
+  filter: drop-shadow(0 0 1px rgba(80, 45, 0, 0.6)) drop-shadow(0 0 10px rgba(255, 180, 70, 0.45)) !important;
+}
+html[data-theme="light"] .sheet.hard h2 {
+  background-image: linear-gradient(90deg, #8a5a08, #a8730f 30%, #6e4504 50%, #a8730f 70%, #8a5a08);
+  filter: drop-shadow(0 0 6px rgba(255, 196, 110, 0.55)) !important;
+}

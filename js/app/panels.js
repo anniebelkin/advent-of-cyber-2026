@@ -56,9 +56,7 @@ function buildPanels() {
 /* a row looks like its ornament: glowing = ready, frosted = out but the writeup is in progress, dim = locked */
 const ROOM_ST = ["locked", "wip", "ready"];
 const roomRow = (kind, i, room, s, num) =>
-  `<li><button type="button" class="rrow r-${ROOM_ST[s]}" data-rk="${kind}" data-ri="${i}"${s ? "" : " disabled"}><span class="rn">${num}</span><span class="rt">${MD.esc(
-    (P.lang == "he" && room.he) || room.title,
-  )}</span><span class="rs">${T("rs_" + ROOM_ST[s])}</span></button></li>`;
+  `<li><button type="button" class="rrow r-${ROOM_ST[s]}" data-rk="${kind}" data-ri="${i}"${s ? "" : " disabled"}><span class="rn">${num}</span><span class="rt">${MD.esc(roomTitle(room, P.lang, kind == "sq"))}</span><span class="rs">${T("rs_" + ROOM_ST[s])}</span></button></li>`;
 function buildRooms() {
   const n = (a) => a.filter((v) => v == 2).length;
   $("rpanel").setAttribute("aria-label", T("roomsT"));

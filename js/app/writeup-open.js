@@ -97,7 +97,7 @@ function openW(i, _, hd, src) {
   let lg = P.lang;
   if (!room.md[lg] && (room.md.en || room.md.he)) lg = room.md.en ? "en" : "he"; // this writeup doesn't exist in the page language yet
   if (!wasOpen) opener = src || document.activeElement;
-  const title = (lg == "he" && room.he) || room.title,
+  const title = roomTitle(room, lg, hard),
     ui = {
       hint: T("wHint"),
       ans: T("wAns"),
