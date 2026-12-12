@@ -819,8 +819,9 @@ body.noanim .arw { stroke-dashoffset: 0; }
 #wten.pulse .t10 { animation: p10 1.2s ease-in-out infinite; }
 @keyframes p10 { 50% { transform: scale(1.18); } }
 
-/* the lamp: no focus ring */
+/* the lamp: no ring around it, but reached with the keyboard it glows, as if its light swelled */
 #lamp:focus, #lamp:focus-visible { outline: none !important; }
+#lamp:focus-visible { box-shadow: 0 0 26px 8px rgba(255, 214, 140, 0.5), inset 0 0 20px rgba(255, 232, 185, 0.35); }
 
 /* the window, the fog writing, the fireplace and the cat: a soft white ring when reached with the keyboard (as the ornaments and candles) */
 :is(#win, #wq, #fp, #cat) { border-radius: 14px; }
