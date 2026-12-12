@@ -171,6 +171,18 @@ function aStart() {
   playSync();
 }
 ["pointerdown", "keydown", "touchstart"].forEach((ev) => addEventListener(ev, aStart, { passive: true }));
+/* leaving the page (closing the tab, going to another site) silences everything; some browsers would otherwise keep
+   the <audio> loops going. Switching to another tab does not: the music keeps playing there. */
+function aStopAll() {
+  [A.music, A.fire, A.wind, A.purr, ...A.meows].forEach((a) => a.pause());
+  if (AU.ctx && AU.ctx.state == "running") AU.ctx.suspend().catch(() => {});
+}
+addEventListener("pagehide", aStopAll);
+addEventListener("pageshow", (e) => {
+  if (!e.persisted) return; // back from the back/forward cache: play again as the settings say
+  if (AU.ctx && AU.ctx.state == "suspended") AU.ctx.resume().catch(() => {});
+  playSync();
+});
 function tone(f, t, a, d, type = "sine", bus) {
   const c = AU.ctx,
     o = c.createOscillator(),
