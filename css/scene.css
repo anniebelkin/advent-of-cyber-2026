@@ -525,11 +525,16 @@ body.noanim .drip {
   animation: none !important;
   filter: none;
 }
+/* the star's own shape (img/star_mask.png, cut from the picture), placed on it exactly: the button is a 6.6cqw square
+   centred on STAR (js/app/core.js), the mask's box is measured from that */
 .orn.star .b {
   position: absolute;
-  inset: 0;
-  transform: translate(0.55%, -2.2%) rotate(-5deg) scale(1.18);
-  clip-path: polygon(50% 0, 61% 35%, 98% 36%, 69% 57%, 80% 92%, 50% 71%, 20% 92%, 31% 57%, 2% 36%, 39% 35%);
+  left: -4.14%;
+  top: -6.42%;
+  width: 109.67%;
+  height: 116.95%;
+  -webkit-mask: url(../img/star_mask.png) 0 0 / 100% 100% no-repeat;
+  mask: url(../img/star_mask.png) 0 0 / 100% 100% no-repeat;
 }
 .orn.star .g {
   position: absolute;
