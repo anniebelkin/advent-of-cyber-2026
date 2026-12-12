@@ -9,21 +9,31 @@ onActivate($("win"), () => windowClick());
    The finger-on-glass sound is only heard while the pointer is over the window. */
 A.rub = mkA("snd/rub.mp3");
 let rubT = 0,
+  rubCut = 0,
   rubStart = 0;
+/* the sound has two strokes ("Side" 0-3.4 s, "Quests" 3.7-7.4 s); the writing is quicker (css/scene.css #wtxt), so each stroke
+   plays only while its word is written: [from, to) on the writing's clock → where that moment is in the sound */
+const RUB = [
+  [0, 2.15, 0],
+  [2.15, 4.95, 3.7],
+];
 const winHov = () => !!document.querySelector("#win:hover,#wq:hover"),
   sideHov = () => !!document.querySelector(".sd:hover");
 function rubSync() {
   const el = A.rub,
     t = (performance.now() - rubStart) / 1000,
-    len = el.duration > 1 ? el.duration : 7.6;
-  if (winHov() && SV() > 0 && !NOANIM() && t >= 0 && t < len - 0.05) {
-    if (el.paused) {
+    seg = RUB.find(([a, b]) => t >= a && t < b);
+  clearTimeout(rubCut);
+  if (winHov() && SV() > 0 && !NOANIM() && seg) {
+    const pos = seg[2] + t - seg[0];
+    if (el.paused || Math.abs(el.currentTime - pos) > 0.25) {
       try {
-        el.currentTime = t;
+        el.currentTime = pos;
       } catch (e) {}
       el.volume = cl(0.6 * SV());
       tryPlay(el);
     }
+    rubCut = setTimeout(rubSync, (seg[1] - t) * 1000 + 20); // end of this word: on to the next stroke, or quiet
   } else el.pause();
 }
 function replayQuests(first) {

@@ -265,24 +265,31 @@ body.fireoff #fire {
   opacity: 0.95;
 }
 
-/* the writing starts when #wtxt gets .go: first "Side", then "Quests", then the drips */
+/* the writing starts when #wtxt gets .go: first "Side", then "Quests" straight after, then the drips. Each reveal runs
+   from where its word starts to where it ends (measured: "Side" 24-56, "Quests" 30-80, in the mask's units), so no time is
+   spent wiping empty glass. js/app/cabin.js cuts the finger-on-glass sound to the same clock (RUB). */
 #wtxt.go #wrr1 {
-  animation: wrr 3.4s var(--wd, 0.5s) cubic-bezier(0.45, 0, 0.35, 1) forwards;
+  animation: wrr1 2s var(--wd, 0.5s) cubic-bezier(0.4, 0, 0.6, 1) forwards;
 }
-@keyframes wrr {
+@keyframes wrr1 {
   to {
-    width: 140px;
+    width: 40px;
   }
 }
 #wtxt.go #wrr2 {
-  animation: wrr 4.2s calc(var(--wd, 0.5s) + 3.4s) cubic-bezier(0.45, 0, 0.35, 1) forwards;
+  animation: wrr2 2.8s calc(var(--wd, 0.5s) + 2.15s) cubic-bezier(0.4, 0, 0.6, 1) forwards;
+}
+@keyframes wrr2 {
+  to {
+    width: 58px;
+  }
 }
 .drip {
   stroke-dasharray: 14;
   stroke-dashoffset: 14;
 }
 #wtxt.go .drip {
-  animation: drp 2.4s calc(var(--wd, 0.5s) + 7.4s) ease-in forwards;
+  animation: drp 2.4s calc(var(--wd, 0.5s) + 4.95s) ease-in forwards;
 }
 @keyframes drp {
   to {
