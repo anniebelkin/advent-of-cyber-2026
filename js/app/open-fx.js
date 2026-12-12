@@ -151,7 +151,8 @@ function flakeSprite(r, dpr) {
   g.fill();
   return c;
 }
-function growFrost(cv, host, dpr) {
+/* lite: less frost (no zoom-in behind the writeup: small screens) */
+function growFrost(cv, host, dpr, lite) {
   const ctx = cv.getContext("2d"),
     W = cv.width,
     H = cv.height,
@@ -166,7 +167,8 @@ function growFrost(cv, host, dpr) {
       [W, H],
     ];
   const segs = [];
-  let budget = 4800;
+  let budget = lite ? 2200 : 4800;
+  const LEN = lite ? 0.45 : 1; // strand length: shorter when there is no zoom-in
   function grow(x, y, ang, len, d, t0, w, a) {
     let t = t0,
       px = x,
@@ -196,22 +198,23 @@ function growFrost(cv, host, dpr) {
       }
     }
   }
+  /* each corner's strands start spread along its two edges: one per slot (k + a random bit of it), so they don't pile up */
   corners.forEach(([cx, cy], ci) => {
     const s = heavy[ci],
-      m = Math.round(11 * s);
+      m = Math.round((lite ? 5 : 9) * s);
     for (let k = 0; k < m; k++) {
-      const along = R() < 0.5,
-        off = Math.pow(R(), 1.6) * U * 0.55;
+      const along = k % 2 == 0,
+        off = Math.pow((k + R()) / m, 1.15) * U * 0.75;
       let x = cx,
         y = cy;
       if (along) x += (cx ? -1 : 1) * off;
       else y += (cy ? -1 : 1) * off;
-      const fall = Math.max(0.15, 1 - off / (U * 0.6));
+      const fall = Math.max(0.25, 1 - off / (U * 0.85));
       grow(
         x,
         y,
         Math.atan2(H / 2 - y, W / 2 - x) + (R() - 0.5) * 1.1,
-        U * (0.05 + 0.17 * s * R()) * fall,
+        U * (0.05 + 0.17 * s * R()) * fall * LEN,
         0,
         0,
         (0.75 + R() * 0.35) * dpr,
@@ -219,11 +222,14 @@ function growFrost(cv, host, dpr) {
       );
     }
   });
-  for (let k = 0; k < 10; k++) {
-    const e = (R() * 4) | 0,
-      x = e < 2 ? R() * W : e == 2 ? 0 : W,
-      y = e >= 2 ? R() * H : e == 0 ? 0 : H;
-    grow(x, y, Math.atan2(H / 2 - y, W / 2 - x) + (R() - 0.5) * 0.9, U * (0.03 + 0.05 * R()), 1, 0, 0.9 * dpr, 0.4);
+  /* a few short strands along the edges, spaced around the frame */
+  const ne = lite ? 4 : 10;
+  for (let k = 0; k < ne; k++) {
+    const e = k % 4,
+      v = (Math.floor(k / 4) + 0.2 + R() * 0.6) / Math.ceil(ne / 4),
+      x = e < 2 ? v * W : e == 2 ? 0 : W,
+      y = e >= 2 ? v * H : e == 0 ? 0 : H;
+    grow(x, y, Math.atan2(H / 2 - y, W / 2 - x) + (R() - 0.5) * 0.9, U * (0.03 + 0.05 * R()) * LEN, 1, 0, 0.9 * dpr, 0.4);
   }
   let tm = 1;
   for (const s of segs) if (s[0] > tm) tm = s[0];
@@ -289,7 +295,7 @@ function fxW() {
   const r = $("cabw").getBoundingClientRect();
   return Math.round(Math.min(innerWidth, r.right) - Math.max(0, r.left));
 }
-function iceCorners() {
+function iceCorners(lite) {
   if (curHard) return warmGlow();
   if (frostEl) frostEl.remove();
   const f = (frostEl = document.createElement("div"));
@@ -300,7 +306,7 @@ function iceCorners() {
   cv.height = Math.round(innerHeight * dpr);
   f.appendChild(cv);
   document.body.appendChild(f);
-  growFrost(cv, f, dpr);
+  growFrost(cv, f, dpr, lite);
   /* the sound is loud for ~1.5 s and silent after, so the ice grows over exactly that time and then rests */
   if (!P.sfxMute) {
     A.ice.currentTime = 0;
@@ -404,7 +410,7 @@ const FX = {
         { duration: 950, easing: "cubic-bezier(.6,0,.25,1)", fill: "forwards" },
       );
     }
-    iceCorners();
+    iceCorners(small); // no zoom-in on small screens: less frost
     m.animate([{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }], { duration: 950, fill: "backwards" });
     sh.animate(
       small
