@@ -4,13 +4,20 @@
  *                                   hard:[{…}] (index 0 = hard room 1) }
  *   content/writeups/aoc-NN.md    writeup of easy room NN (two digits: 00 … 24); aoc-NN.he.md = Hebrew version (optional)
  *   content/writeups/hard-NN.md   writeup of hard room NN (01 … 10), same .he.md convention
- * A room's state comes from what exists:  no link and no writeup → locked · link only → "out" (opens the room details, writeup in progress) ·
- * writeup file exists → published (opens the writeup).
+ * A room's "writeup" in rooms.json lists the languages it has, e.g. ["en"] or ["en", "he"]; only those files are fetched
+ * (so the browser never logs a 404 for a writeup that isn't written yet).
+ * A room's state:  no link → locked · link, no writeup → "out" (opens the room details, writeup in progress) ·
+ * link and a writeup that loads → published (opens the writeup).
  */
 /* cache-busting: the scripts below get the same ?v=… as content.js in index.html — raise it there (css, loader.js, content.js) after changing code */
 const VER = (document.currentScript && document.currentScript.src.split("?")[1]) || "";
 window.CONTENT = { event: "https://tryhackme.com/adventofcyber26", aoc: [], hard: [] };
 (async () => {
+  /* the languages a rooms.json entry says it has a writeup in: "writeup": ["en", "he"] (or "en he") */
+  const langs = (o) => {
+    const w = o && o.writeup;
+    return new Set((Array.isArray(w) ? w : typeof w == "string" ? w.split(/[\s,]+/) : []).map((x) => String(x).toLowerCase()));
+  };
   const get = async (url) => {
     try {
       const r = await fetch(url);
@@ -37,8 +44,9 @@ window.CONTENT = { event: "https://tryhackme.com/adventofcyber26", aoc: [], hard
      Its markdown is content/writeups/tutorial.md (+ .he.md); its chips and video come from rooms.json "guide". */
   C.guide = Object.assign({ title: "How to read the writeups" }, data && data.guide, { md: {} });
   const guideMd = async () => {
-    const en = await get("content/writeups/tutorial.md"),
-      he = await get("content/writeups/tutorial.he.md");
+    const has = langs(data && data.guide),
+      en = has.has("en") && (await get("content/writeups/tutorial.md")),
+      he = has.has("he") && (await get("content/writeups/tutorial.he.md"));
     if (en) C.guide.md.en = en;
     if (he) C.guide.md.he = he;
   };
@@ -52,11 +60,12 @@ window.CONTENT = { event: "https://tryhackme.com/adventofcyber26", aoc: [], hard
         const name = `content/writeups/${key}-${pad(i + first)}`;
         room.md = {};
         if (!room.link) return void (room.state = 0); /* no link yet = locked, nothing to fetch */
-        const en = await get(name + ".md"),
-          he = en && (await get(name + ".he.md"));
+        const has = langs(room),
+          en = has.has("en") && (await get(name + ".md")),
+          he = has.has("he") && (await get(name + ".he.md"));
         if (en) room.md.en = en;
         if (he) room.md.he = he;
-        room.state = en ? 2 : 1;
+        room.state = en || he ? 2 : 1;
       }),
     ),
   ]);

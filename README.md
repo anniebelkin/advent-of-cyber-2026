@@ -43,9 +43,9 @@ The state of every ornament/candle is worked out from those files:
 |---|---|---|
 | empty | – | locked |
 | set | none | **out** — opens the room's details, writeup marked *in progress* |
-| set | exists | **published** — opens the writeup |
+| set | exists, and its language is listed in the room's `writeup` | **published** — opens the writeup |
 
-So publishing a writeup = set the room's link in `rooms.json` + drop the `.md` file in `content/writeups/`. The counters in the text box update by themselves.
+So publishing a writeup = set the room's link in `rooms.json` + drop the `.md` file in `content/writeups/` + add its language to the room's `"writeup"` list (`["en"]`, `["en", "he"]`). Only listed files are fetched, so rooms without a writeup cause no 404s. The counters in the text box update by themselves.
 Room details (difficulty, team, content type, tags, video) are optional fields in `rooms.json`. The writeup itself is markdown with an `# Overview` / `# Writeup` / `# Wrap-up` structure plus questions, hints, card stacks, notes, images (in `content/img/`), tables and videos. [`content/writeups/tutorial.md`](content/writeups/tutorial.md) is the readers' guide (opened from the legend's **Ready** ornament, or from its **Ready** candle in the hard writeups' design) and doubles as the template that shows every element; its room details are the `guide` entry in `rooms.json`. Framed-note borders live in `content/img/borders/`, and [`content/README.md`](content/README.md) is the full guide.
 
 **Flags are hidden until 2027.** Answers containing `THM{…}` are shown on the site with every character but `_`, `-` and `.` starred (`THM{this_is_a_flag}` → `THM{****_**_*_****}`) while the visitor's clock says 2026 (hovering one explains why); from 01.01.2027 they show in full by themselves. The markdown files always keep the full flags.

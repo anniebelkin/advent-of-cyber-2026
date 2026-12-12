@@ -28,6 +28,7 @@
     },
     {
       "title": "Key Under the Mat",
+      "writeup": ["en", "he"],
       "link": "https://tryhackme.com/room/passwordsecurity-aoc2026-vo0cxhha12",
       "difficulty": "easy",
       "team": "",

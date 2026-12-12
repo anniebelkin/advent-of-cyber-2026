@@ -7,7 +7,7 @@ Everything the site shows about rooms comes from this folder — no code changes
 ```json
 {
   "event": "https://tryhackme.com/adventofcyber26",
-  "aoc":  [ { "title": "Key Under the Mat", "he": "…", "link": "https://tryhackme.com/room/…",
+  "aoc":  [ { "title": "Key Under the Mat", "he": "…", "writeup": ["en", "he"], "link": "https://tryhackme.com/room/…",
               "difficulty": "easy", "team": "blue", "content": ["website", "vm"],
               "tags": ["passwords", "mfa"], "video": "https://youtu.be/…" }, … 25 items … ],
   "hard": [ { "title": "Frostbitten Perimeter", "link": "", "difficulty": "hard", … }, … 10 items … ]
@@ -20,6 +20,7 @@ Everything the site shows about rooms comes from this folder — no code changes
 | Field | Values | Shown as |
 |---|---|---|
 | `he` | Hebrew title | the title in Hebrew |
+| `writeup` | the languages the writeup is written in: `["en"]` · `["he"]` · `["en", "he"]` | **add a language here when its `.md` file is ready**: only the files listed are loaded (so the browser shows no 404 for writeups not written yet). Also on `guide`. |
 | `difficulty` | `info` · `easy` · `medium` · `hard` · `insane` | signal-bar chip in the Overview (blue / green / amber / red / purple) |
 | `team` | `blue` · `red` · `purple` | shield chip in the Overview **and** the ornament's glow color or the hard candle's stripe (no team = green) |
 | `content` | list of `website` · `vm` · `file` · `network` · `cloud` · `agent` | small icons with a tooltip |
@@ -36,7 +37,7 @@ Everything the site shows about rooms comes from this folder — no code changes
 |------|--------------|-------------|
 | empty | – | locked (dark ornament / unlit candle) |
 | set | no | **out** — clicking shows the room's details from `rooms.json` (and its video), with the Writeup and Wrap-up marked *in progress* |
-| set | yes | **published** — glowing ornament / lit candle, clicking opens the writeup |
+| set | yes, and listed in `writeup` | **published** — glowing ornament / lit candle, clicking opens the writeup |
 
 ## 3. Writeup structure
 ```markdown
