@@ -483,6 +483,9 @@ html:not([data-theme="light"]) .hard h2, [data-theme="dark"] .hard h2 { backgrou
 /* ---------- reading comfort and feedback in the writeup ---------- */
 /* code reads at the text's scale (not a fixed 13px next to ~18px text); long lines scroll inside the block */
 .sheet pre { font-size: max(13px, 0.8em); tab-size: 4; scrollbar-width: thin; }
+/* the copy button sits centered on a one-line answer, and level with the first line of a code block */
+.cw:has(> code) > .cpy { top: 50%; translate: 0 -50%; }
+.cw:has(> pre) > .cpy { top: calc(0.6rem + 7px); }
 /* answers use the same code font as everything else; a long flag or answer wraps instead of pushing the page sideways */
 .sheet .cw code { font: max(13px, 0.85em)/1.5 "JetBrains Mono", monospace; overflow-wrap: anywhere; }
 /* tabbing through the writeup never leaves the focused thing under the sticky top bar */
