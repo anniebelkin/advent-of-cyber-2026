@@ -10,7 +10,7 @@ function applyLang() {
     $(id).title = T("lgGuide");
     $(id).setAttribute("aria-label", T("lgGuide"));
   });
-  ["panel", "mpanel"].forEach((id) => ($(id).dir = he ? "rtl" : "ltr"));
+  ["panel", "mpanel", "rpanel"].forEach((id) => ($(id).dir = he ? "rtl" : "ltr"));
   $("lang").innerHTML = flagBtns(P.lang);
   $("lang").setAttribute("aria-label", T("language"));
   buildPanels();
@@ -35,7 +35,7 @@ const SW = (k, label, hint) =>
   VOLROW = (v, label) =>
     `<div class="vol"><button class="pi" data-a="${v}mute" aria-label="${label}"></button><input dir="ltr" type="range" min="0" max="1" step=".05" data-v="${v}" aria-label="${label} volume"><output></output></div>`,
   PHEAD = (t, extra = "") => `<div class="ph"><b>${t}</b><span class="pha">${extra}<button class="pi" data-a="close" aria-label="${T("close")}">✕</button></span></div>`,
-  PANELS = { panel: "pbtn", mpanel: "mset" };
+  PANELS = { panel: "pbtn", mpanel: "mset", rpanel: "rbtn" };
 let openP = null;
 function buildPanels() {
   $("panel").innerHTML = `${PHEAD(T("settings"), `<span class="langhd">${flagBtns(P.lang)}</span><button class="pi" data-a="reset" aria-label="${T("reset")}" title="${T("reset")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 109-9 9 9 0 00-6.4 2.6L3 8"/><path d="M3 3v5h5"/></svg></button>`)}<div class="pb">
@@ -49,8 +49,36 @@ function buildPanels() {
     ([t], i) =>
       `<li><label><input type="checkbox" data-t="${i}"><i aria-hidden="true"></i><span>${t}</span></label><button class="pi" data-pt="${i}" aria-label="Play ${t}">▶</button></li>`,
   ).join("")}</ul></section></div>`;
+  buildRooms();
   panelsBuilt = true;
 }
+/* ---------- 🎄 Rooms: every room in one plain list, so a writeup is always a click away; the cabin stays the way to explore ---------- */
+/* a row looks like its ornament: glowing = ready, frosted = out but the writeup is in progress, dim = locked */
+const ROOM_ST = ["locked", "wip", "ready"];
+const roomRow = (kind, i, room, s, num) =>
+  `<li><button type="button" class="rrow r-${ROOM_ST[s]}" data-rk="${kind}" data-ri="${i}"${s ? "" : " disabled"}><span class="rn">${num}</span><span class="rt">${MD.esc(
+    (P.lang == "he" && room.he) || room.title,
+  )}</span><span class="rs">${T("rs_" + ROOM_ST[s])}</span></button></li>`;
+function buildRooms() {
+  const n = (a) => a.filter((v) => v == 2).length;
+  $("rpanel").setAttribute("aria-label", T("roomsT"));
+  $("rpanel").innerHTML = `${PHEAD(T("roomsT"))}<div class="pb">
+<section><ul class="rl"><li><button type="button" class="rrow r-guide" data-rk="guide"><span class="rn">?</span><span class="rt">${T("lgGuide")}</span></button></li></ul></section>
+<section><h3>${T("aoc")} <span class="rc">${n(S)}/25</span></h3><ul class="rl">${CONTENT.aoc.map((r, i) => roomRow("aoc", i, r, S[i], i)).join("")}</ul></section>
+<section><h3>${T("sq")} <span class="rc">${n(H)}/10</span></h3><ul class="rl">${CONTENT.hard.map((r, i) => roomRow("sq", i, r, H[i], i + 1)).join("")}</ul></section></div>`;
+}
+/* a row opens its room just as its ornament / candle / the dreidel does (the opening effect starts from it); closing the writeup comes back here */
+$("rpanel").addEventListener("click", (e) => {
+  const b = e.target.closest(".rrow");
+  if (!b || b.disabled) return;
+  const i = +b.dataset.ri,
+    k = b.dataset.rk;
+  showPanel("rpanel");
+  if (k == "guide") openGuide($("lgw"), false);
+  else if (k == "aoc") click(i, document.querySelector(`#orns .orn[data-i="${i}"]`));
+  else clickH(i, i == 9 ? ($("dre").offsetParent ? $("dre") : $("dreimg")) : document.querySelector(`#ov [data-hard="${i}"]`));
+  opener = $("rbtn");
+});
 function panelSync() {
   if (!panelsBuilt) return;
   const all = (q) => document.querySelectorAll(q),
@@ -81,8 +109,14 @@ function panelSync() {
   });
   $("pnote").textContent = RM ? T("noteRM") : !window.THREE ? T("note3D") : "";
 }
-function showPanel(id) {
+function showPanel(id, kb) {
   openP = openP === id ? null : id;
+  if (openP == "rpanel") {
+    /* under its own button (on small screens every panel spans the width, see css) */
+    const r = $("rbtn").getBoundingClientRect();
+    $("rpanel").style.left = innerWidth > 560 ? Math.max(8, Math.min(r.left, innerWidth - $("rpanel").offsetWidth - 8)) + "px" : "";
+    if (kb) setTimeout(() => $("rpanel").querySelector(".rrow:not(:disabled)").focus(), 30); // opened from the keyboard: straight into the list
+  }
   for (const [p, b] of Object.entries(PANELS)) {
     $(p).classList.toggle("on", openP == p);
     $(b).setAttribute("aria-expanded", openP == p);
@@ -102,6 +136,7 @@ function resetSettings() {
 }
 $("pbtn").onclick = () => showPanel("panel");
 $("mset").onclick = () => showPanel("mpanel");
+$("rbtn").onclick = (e) => showPanel("rpanel", e.detail === 0);
 addEventListener("keydown", (e) => {
   if (e.key == "Escape" && openP && !$("modal").classList.contains("on")) {
     const b = $(PANELS[openP]);
@@ -110,7 +145,7 @@ addEventListener("keydown", (e) => {
   }
 });
 document.addEventListener("pointerdown", (e) => {
-  if (openP && !e.target.closest(".spanel,#pbtn,#mset,#lang,[data-l]")) showPanel(openP);
+  if (openP && !e.target.closest(".spanel,#pbtn,#mset,#rbtn,#lang,[data-l]")) showPanel(openP);
 });
 
 (function () {

@@ -698,3 +698,73 @@ html[data-lang="he"] #ltip { font-family: Heebo, system-ui, sans-serif; directio
 /* ---------- pressed: every button gives a quick "push" under the finger or mouse (scale, so it adds to any transform) ---------- */
 :is(#pbtn, #hbtn, #plr button, .snav.on, .spanel :is(.pi, .pbtn), .flag, #lbox .lbx, #vdim .vdx, .cpy,
   .sheet :is(.top button:not(.dis), .hbtn, .cnav button:not(:disabled), .xbtn, .vdt)):active { scale: 0.93; }
+
+/* ---------- 🎄 Rooms: the button next to ⚙ and its list of every room ---------- */
+#rbtn {
+  flex: none;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px 0 11px;
+  border-radius: 99px;
+  background: rgba(20, 13, 10, 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: #ffd9a0;
+  border: 1px solid rgba(255, 214, 150, 0.4);
+  font: 600 14px Fraunces, serif;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+#rbtn:hover, #rbtn[aria-expanded="true"] { background: rgba(60, 38, 20, 0.85); border-color: rgba(255, 214, 150, 0.8); }
+html[data-lang="he"] #rbtn { font-family: Heebo, system-ui, sans-serif; }
+[data-theme="light"] #rbtn { background: rgba(104, 70, 36, 0.62); border-color: rgba(255, 228, 175, 0.75); }
+[data-theme="light"] #rbtn:hover, [data-theme="light"] #rbtn[aria-expanded="true"] { background: rgba(140, 96, 48, 0.8); }
+/* phones: just the ornament (the word stays for screen readers), so the top bar still fits */
+@media (max-width: 560px) {
+  #rbtn { width: 40px; padding: 0; justify-content: center; }
+  #rbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+#rpanel .rl { list-style: none; margin: 2px 0 0; padding: 0; }
+#rpanel .rrow {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 34px;
+  padding: 3px 8px 3px 4px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+#rpanel .rrow:hover, #rpanel .rrow:focus-visible { background: rgba(255, 190, 90, 0.16); }
+#rpanel .rrow:focus-visible { outline: 2px solid #ffd36b; outline-offset: -2px; }
+#rpanel .rn {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 600 12px/1 Fraunces, serif;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(255, 214, 150, 0.3);
+  background: rgba(10, 12, 20, 0.6);
+}
+#rpanel .rt { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
+#rpanel .rs { flex: none; font-size: 11px; opacity: 0.75; }
+/* ready: a lit bauble; in progress: frosted glass; locked: dark and quiet */
+#rpanel :is(.r-ready, .r-guide) .rn { color: #2a1606; border-color: #ffd36b; background: radial-gradient(circle at 35% 30%, #fff3c4, #ffc35c 55%, #c8801c); box-shadow: 0 0 8px rgba(255, 190, 90, 0.55); }
+#rpanel .r-ready .rs { color: #ffd36b; opacity: 1; font-weight: 600; }
+#rpanel .r-wip .rn { border-color: rgba(210, 230, 255, 0.55); background: rgba(210, 230, 255, 0.14); color: #eef5ff; }
+#rpanel .r-wip .rs { font-style: italic; }
+#rpanel .r-locked { cursor: default; opacity: 0.5; }
+#rpanel h3 .rc { margin-inline-start: 6px; letter-spacing: 0.04em; opacity: 0.8; }
+[data-theme="light"] #rpanel .r-ready .rs { color: #ffd98a; }
+/* a title keeps its own reading order ("/home Alone" in a Hebrew list), and the list's side */
+#rpanel .rt { unicode-bidi: plaintext; }
+#rpanel[dir="rtl"] .rt { text-align: right; }
